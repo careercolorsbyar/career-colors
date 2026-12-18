@@ -9,6 +9,11 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@prismicio/client": "^7.24.0",
+    "@prismicio/next": "^3.1.0",
+    "@prismicio/react": "^3.6.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
