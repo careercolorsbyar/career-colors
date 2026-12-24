@@ -1,0 +1,99 @@
+.featurePanel {
+  margin-top: 24px;
+  border: 2px solid var(--ink, #1d1c18);
+  border-radius: 16px;
+  padding: 24px;
+  color: var(--ink, #1d1c18);
+  box-shadow: 7px 7px 0 var(--ink, #1d1c18);
+}
+
+.featurePanel h2 {
+  margin: 0 0 6px;
+  font: 900 28px/.95 "Arial Black", "Helvetica Neue", Arial, sans-serif;
+}
+
+.featurePanel > p {
+  margin: 0 0 18px;
+  color: #625f56;
+}
+
+.featurePanel form {
+  border: 2px solid var(--ink, #1d1c18);
+  border-radius: 12px;
+  background: #fff;
+  padding: 18px;
+  box-shadow: 4px 4px 0 rgba(29, 28, 24, .22);
+}
+
+.featurePanel form label {
+  color: var(--ink, #1d1c18);
+  font-weight: 900;
+}
+
+.featurePanel form input:not([type="checkbox"]),
+.featurePanel form select,
+.featurePanel form textarea {
+  border: 2px solid var(--ink, #1d1c18) !important;
+  background: #fff !important;
+  color: var(--ink, #1d1c18) !important;
+  box-shadow: inset 0 0 0 1px rgba(29, 28, 24, .08);
+}
+
+.featurePanel form input:not([type="checkbox"]):focus,
+.featurePanel form select:focus,
+.featurePanel form textarea:focus {
+  outline: 3px solid #b4d5ff;
+  outline-offset: 2px;
+  background: #fffef8 !important;
+}
+
+.featurePanel form input::placeholder {
+  color: #77736a;
+  opacity: 1;
+}
+
+.featurePanel form h3,
+.featurePanel form h4 {
+  color: var(--ink, #1d1c18);
+}
+
+.passwordPanel {
+  background: #bfe8d2;
+}
+
+.createPanel {
+  background: #ffd25d;
+}
+
+.managePanel {
+  background: #b4d5ff;
+}
+
+.subAdminCard {
+  margin-top: 18px;
+  border: 2px solid var(--ink, #1d1c18);
+  border-radius: 12px;
+  background: #ffa9c9;
+  padding: 18px;
+  box-shadow: 4px 4px 0 var(--ink, #1d1c18);
+}
+
+.subAdminCard form {
+  border: 2px solid var(--ink, #1d1c18);
+  border-radius: 10px;
+  background: #fff;
+  margin-top: 14px;
+  padding: 14px;
+}
+
+.subAdminCard h3,
+.subAdminCard h4 {
+  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (max-width: 680px) {
+  .featurePanel {
+    padding: 20px 16px;
+    box-shadow: 5px 5px 0 var(--ink, #1d1c18);
+  }
+}

@@ -1,22 +1,69 @@
-import { submitEnquiry } from "./actions";
 import PageHero from "../components/PageHero";
+import { Suspense } from "react";
+import { getPublishedPageContent } from "@/lib/website-editor";
+import { DEFAULT_CONTACT_CONTENT, type ContactPageContent } from "@/lib/website-content";
+import LoadingScreen from "../components/LoadingScreen";
+import WhatsAppEnquiryLink from "./WhatsAppEnquiryLink";
 
-export default function ContactPage() {
+async function ContactContent() {
+  const published = await getPublishedPageContent<ContactPageContent>("contact", DEFAULT_CONTACT_CONTENT);
+  const content = {
+    ...DEFAULT_CONTACT_CONTENT,
+    ...published,
+    fieldLabels: { ...DEFAULT_CONTACT_CONTENT.fieldLabels, ...(published.fieldLabels || {}) },
+  };
+
   return (
     <>
-      <PageHero kicker="Contact CareerColors" title="Begin a conversation." text="Share your goals or questions. Our team will help you identify the right next step." cta="Explore our approach" href="/approach" />
+      <PageHero kicker={content.heroKicker} title={content.heroTitle} text={content.heroText} cta={content.heroCtaText} href={content.heroCtaUrl} />
       <section className="section form-section">
         <div className="wrap form-layout">
-          <div className="form-intro"><p className="kicker">Send an enquiry</p><h2>Let's understand the person behind the question.</h2><p>Tell us a little about yourself and what support you are looking for.</p></div>
-          <form action={submitEnquiry} className="site-form">
-            <label>Full name<input name="full_name" required maxLength={100} /></label>
-            <label>Email address<input name="email" type="email" required maxLength={254} /></label>
-            <label>Phone<input name="phone" type="tel" maxLength={25} /></label>
-            <label>Message<textarea name="message" required maxLength={3000} /></label>
-            <button type="submit" className="btn btn-dark">Send enquiry <b>→</b></button>
+          <div className="form-intro">
+            <p className="kicker">{content.formKicker}</p>
+            <h2>{content.formHeading}</h2>
+            <p>{content.formDescription}</p>
+
+            <div className="contact-details">
+              {content.phone && <a href={`tel:${content.phone.replace(/[^\d+]/g, "")}`}><span>Phone</span><b>{content.phone}</b></a>}
+              {content.email && <a href={`mailto:${content.email}`}><span>Email</span><b>{content.email}</b></a>}
+              {content.address && <div><span>Address</span><b>{content.address}</b></div>}
+              {content.whatsapp && <a href={`https://wa.me/${content.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><b>{content.whatsapp}</b></a>}
+              <div className="contact-social">
+                <span>Follow</span>
+                <a href="https://www.instagram.com/rajpalaastha?utm_source=qr&jplx=MW5vM2MzZnNpZDR1Nw%3D%3D" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+                <a href="https://www.facebook.com/people/Career-Colors-The-Career-Counsellors/61574978527851/?rdid=kwyP36awC9LC1IF2&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1ACvDqbTUX%2F" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+              </div>
+            </div>
+          </div>
+          <form className="site-form">
+            <label>{content.fieldLabels.fullName}<input name="full_name" required maxLength={100} /></label>
+            <label>{content.fieldLabels.email}<input name="email" type="email" required maxLength={254} placeholder="name@example.com" /></label>
+            <label>{content.fieldLabels.phone}<input name="phone" type="tel" required inputMode="numeric" pattern="[0-9]{10}" title="Enter a valid 10-digit phone number" maxLength={10} placeholder="9876543210" /></label>
+            <label>{content.fieldLabels.message}<textarea name="message" required maxLength={3000} /></label>
+            <WhatsAppEnquiryLink className="btn btn-dark">Send Enquiry <b>→</b></WhatsAppEnquiryLink>
           </form>
         </div>
       </section>
+
+      <section className="section location-section">
+        <div className="wrap">
+          <div className="location-heading">
+            <div><p className="kicker">{content.locationKicker}</p><h2>{content.locationHeading}</h2></div>
+            <a className="btn btn-dark" href={content.contactButtonUrl} target="_blank" rel="noopener noreferrer">{content.contactButtonText} <b>↗</b></a>
+          </div>
+          <div className="map-frame">
+            <iframe title="Career Colors location on Google Maps" src={content.mapUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+          </div>
+        </div>
+      </section>
     </>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <ContactContent />
+    </Suspense>
   );
 }

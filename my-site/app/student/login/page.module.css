@@ -1,0 +1,184 @@
+.page {
+  --ink: #1d1c18;
+  --paper: #f5f3ec;
+  --yellow: #ffd25d;
+  --pink: #ffa9c9;
+  --mint: #bfe8d2;
+  --green: #16775a;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 48px 24px;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 210, 93, .72) 0 85px, transparent 86px),
+    radial-gradient(circle at 88% 82%, rgba(191, 232, 210, .82) 0 120px, transparent 121px),
+    var(--paper);
+  color: var(--ink);
+  font-family: "Trebuchet MS", "Helvetica Neue", Arial, sans-serif;
+}
+
+.backdropShape {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  right: -60px;
+  top: 32px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 18px 18px 0 var(--pink);
+  opacity: .9;
+  transform: rotate(-12deg);
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 480px);
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 12px 12px 0 var(--ink);
+  padding: 34px 42px 30px;
+}
+
+.logo {
+  width: 190px;
+  height: 72px;
+  object-fit: contain;
+  margin: 0 auto 18px;
+}
+
+.kicker {
+  margin: 0 0 8px;
+  color: var(--green);
+  font: 900 12px/1.2 ui-monospace, monospace;
+  letter-spacing: .14em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.card h1 {
+  margin: 0;
+  font: 900 42px/.95 "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -.045em;
+  text-align: center;
+}
+
+.intro {
+  margin: 14px 0 18px;
+  color: #625f56;
+  text-align: center;
+}
+
+.registeredNote {
+  margin: 0 0 22px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--yellow);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.field input {
+  width: 100%;
+  height: 48px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  padding: 10px 14px;
+  font: 500 16px/1 "Trebuchet MS", "Helvetica Neue", Arial, sans-serif;
+  outline: none;
+}
+
+.field input:focus {
+  background: #fffdf3;
+  box-shadow: 4px 4px 0 var(--yellow);
+}
+
+.submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 4px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 13px 20px;
+  font: 900 16px/1 "Trebuchet MS", "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+
+.submit:hover {
+  background: var(--pink);
+  transform: translate(-2px, -3px);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.submit b {
+  font-size: 19px;
+}
+
+.credentials {
+  margin: 24px 0 0;
+  color: #625f56;
+  font-size: 13px;
+  text-align: center;
+}
+
+.loginError {
+  margin: 0 0 18px;
+  border: 2px solid #b42318;
+  border-radius: 10px;
+  background: #fff0f0;
+  color: #b42318;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+@media (max-width: 560px) {
+  .page {
+    align-content: start;
+    padding: 28px 16px;
+  }
+
+  .card {
+    padding: 28px 22px 26px;
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  .card h1 {
+    font-size: 36px;
+  }
+
+  .backdropShape {
+    width: 160px;
+    height: 160px;
+  }
+}

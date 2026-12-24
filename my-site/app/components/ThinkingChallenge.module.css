@@ -1,0 +1,122 @@
+.challengeSection { background: var(--yellow); padding: 100px 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); overflow: hidden; }
+.kicker { font: 900 12px/1.2 ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
+.sectionIntro { max-width: 920px; margin-bottom: 38px; }
+.sectionIntro h2 { font: 900 clamp(42px,5vw,68px)/.96 var(--display); letter-spacing: -.045em; margin: 14px 0 20px; }
+.sectionIntro > p:not(.kicker) { max-width: 760px; color: var(--muted); font-size: 19px; }
+.introCard, .challengeCard, .resultsCard { border: 2px solid var(--ink); border-radius: 18px; background: white; box-shadow: 10px 10px 0 var(--ink); }
+.introCard { display: grid; grid-template-columns: 1.35fr .65fr; align-items: center; min-height: 520px; overflow: hidden; }
+.introCopy { padding: 64px; }
+.introCopy h2, .challengeCard h2, .resultsCard h2 { font: 900 clamp(42px,5vw,68px)/.96 var(--display); letter-spacing: -.045em; margin: 14px 0 24px; }
+.introCopy > p:not(.kicker) { max-width: 720px; color: var(--muted); font-size: 19px; }
+.thinkingArt { height: 100%; min-height: 520px; background: var(--mint); border-left: 2px solid var(--ink); position: relative; display: grid; place-items: center; }
+.thinkingOrbit { position: absolute; width: 70%; aspect-ratio: 1; border: 2px solid var(--ink); border-radius: 50%; animation: spin 16s linear infinite; }
+.thinkingOrbit:before, .thinkingOrbit:after { content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 50%; background: var(--pink); }
+.thinkingOrbit:before { left: 2%; top: 18%; } .thinkingOrbit:after { right: 2%; bottom: 18%; background: var(--blue); }
+.thinkingWord { width: 170px; aspect-ratio: 1; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); display: grid; place-items: center; font: 900 30px var(--display); z-index: 2; animation: float 4s ease-in-out infinite; }
+.ideaOne, .ideaTwo { position: absolute; border: 2px solid var(--ink); background: var(--pink); border-radius: 12px; padding: 8px 12px; box-shadow: 4px 4px 0 var(--ink); font: 900 22px var(--display); }
+.ideaOne { left: 8%; top: 20%; transform: rotate(-8deg); } .ideaTwo { right: 8%; bottom: 18%; background: var(--blue); transform: rotate(8deg); }
+.primaryButton, .secondaryButton { display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: 2px solid var(--ink); border-radius: 999px; padding: 14px 22px; font: 900 16px var(--body); cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s; }
+.primaryButton { background: var(--ink); color: var(--yellow); }
+.secondaryButton { background: var(--yellow); color: var(--ink); }
+.primaryButton:hover:not(:disabled), .secondaryButton:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 5px 5px 0 var(--ink); }
+.primaryButton:disabled, .secondaryButton:disabled { opacity: .45; cursor: not-allowed; }
+.cardStage {
+  perspective: 1400px;
+  perspective-origin: 50% 35%;
+}
+
+.challengeCard {
+  padding: 50px 58px;
+  min-height: 560px;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.cardExit { animation: cardExit .42s cubic-bezier(.65,.05,.36,1) both; }
+.cardEnter { animation: cardEnter .56s cubic-bezier(.16,1,.3,1) both; }
+.progressRow { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; font: 900 12px ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 38px; }
+.progressTrack { height: 8px; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--paper); }
+.progressTrack i { display: block; height: 100%; background: var(--pink); transition: width .45s ease; }
+.challengeCard .kicker { color: var(--green); }
+.questionTitle { max-width: 980px; font-size: clamp(32px,4vw,52px) !important; }
+.options { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; margin: 34px 0 28px; }
+.option { min-height: 72px; border: 2px solid var(--ink); border-radius: 12px; background: white; display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; font: 900 18px var(--body); cursor: pointer; transition: transform .18s, background .18s, box-shadow .18s; }
+.option:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 4px 4px 0 var(--ink); }
+.option.selected { background: var(--blue); }
+.option.answer { background: var(--mint); }
+.option.wrong { background: var(--pink); animation: shake .42s ease; }
+.option b { width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); }
+.correctSubmitted { animation: successIn .55s ease; }
+.incorrectSubmitted { animation: shake .42s ease; }
+.feedback { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; border: 2px solid var(--ink); border-radius: 14px; padding: 22px; margin-top: 24px; overflow: hidden; }
+.feedback.success { background: var(--mint); } .feedback.retry { background: #ffe0e9; }
+.feedbackIcon { width: 46px; height: 46px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); font: 900 24px var(--display); animation: pop .55s cubic-bezier(.2,.9,.3,1.4); }
+.feedback strong { display: block; font: 900 18px var(--display); }
+.feedback p { margin: 6px 0 2px; font-size: 15px; } .feedback small { font-weight: 900; color: var(--green); }
+.feedback .secondaryButton { position: relative; z-index: 2; }
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti i { position: absolute; width: 7px; height: 13px; background: var(--pink); left: 5%; top: 50%; animation: confetti 1s ease-out forwards; }
+.confetti i:nth-child(3n) { background: var(--blue); } .confetti i:nth-child(3n+1) { background: var(--yellow); }
+.confetti i:nth-child(1) { left: 8%; --x: -20px; --r: 90deg; } .confetti i:nth-child(2) { left: 15%; --x: 15px; --r: 180deg; }
+.confetti i:nth-child(3) { left: 22%; --x: 40px; --r: 250deg; } .confetti i:nth-child(4) { left: 30%; --x: -45px; --r: 130deg; }
+.confetti i:nth-child(n+5) { left: calc(35% + (var(--n, 1) * 4%)); --x: 30px; --r: 220deg; }
+.resultsCard { padding: 58px; }
+.resultsCard > h2 { max-width: 820px; }
+.resultsGrid { display: grid; grid-template-columns: 260px 1fr; gap: 70px; align-items: start; }
+.scoreColumn { display: grid; justify-items: center; }
+.scoreRing { width: 220px; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--pink) var(--score), var(--paper) 0); display: grid; place-items: center; border: 2px solid var(--ink); animation: ringIn 1s ease-out both; }
+.scoreRing > div { width: 160px; aspect-ratio: 1; border: 2px solid var(--ink); border-radius: 50%; background: white; display: grid; place-content: center; text-align: center; }
+.scoreRing strong { font: 900 45px/1 var(--display); } .scoreRing span { font-size: 13px; font-weight: 900; }
+.resultLead { font-size: 19px; }
+.resultsSummary h3 { font: 900 22px var(--display); margin-top: 28px; }
+.skillList, .resultIdeas { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
+.skillList li, .resultIdeas li { border: 1.5px solid var(--ink); border-radius: 8px; padding: 10px 12px; background: var(--paper); }
+.resultIdeas li { background: var(--mint); }
+.resultsActions { display: flex; gap: 14px; margin-top: 38px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes float { 50% { transform: translateY(-10px) rotate(3deg); } }
+@keyframes shake { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
+@keyframes pop { from { transform: scale(.2) rotate(-30deg); } to { transform: scale(1) rotate(0); } }
+@keyframes successIn { from { transform: scale(.985); } to { transform: scale(1); } }
+@keyframes confetti { to { transform: translate(var(--x,20px), 80px) rotate(var(--r,180deg)); opacity: 0; } }
+@keyframes ringIn { from { transform: rotate(-70deg) scale(.8); opacity: 0; } to { transform: rotate(0) scale(1); opacity: 1; } }
+@keyframes cardExit {
+  0% { opacity: 1; transform: perspective(1400px) translateZ(0) rotateY(0) scale(1); }
+  100% { opacity: 0; transform: perspective(1400px) translateZ(-90px) translateX(-22px) rotateY(-11deg) scale(.96); }
+}
+@keyframes cardEnter {
+  0% { opacity: 0; transform: perspective(1400px) translateZ(-110px) translateX(24px) rotateY(12deg) scale(.96); }
+  100% { opacity: 1; transform: perspective(1400px) translateZ(0) translateX(0) rotateY(0) scale(1); }
+}
+
+@media (max-width: 900px) {
+  .introCard { grid-template-columns: 1fr; }
+  .thinkingArt { min-height: 300px; border-left: 0; border-top: 2px solid var(--ink); }
+  .feedback { grid-template-columns: auto 1fr; }
+  .feedback .secondaryButton { grid-column: 1/-1; }
+  .resultsGrid { grid-template-columns: 1fr; gap: 35px; }
+}
+
+@media (max-width: 680px) {
+  .challengeSection { padding: 72px 0; }
+  .sectionIntro h2 { font-size: 40px; }
+  .introCopy, .challengeCard, .resultsCard { padding: 30px 22px; }
+  .introCopy h2, .challengeCard h2, .resultsCard h2 { font-size: 40px; }
+  .thinkingArt { min-height: 250px; }
+  .thinkingWord { width: 130px; }
+  .options { grid-template-columns: 1fr; }
+  .progressRow { grid-template-columns: 1fr; gap: 8px; }
+  .feedback { grid-template-columns: 1fr; }
+  .feedbackIcon { width: 40px; height: 40px; }
+  .skillList, .resultIdeas { grid-template-columns: 1fr; }
+  .resultsActions { flex-direction: column; }
+  .resultsActions button { width: 100%; }
+  .scoreRing { width: 190px; }
+  .scoreRing > div { width: 140px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardExit, .cardEnter { animation-duration: .01ms; }
+}

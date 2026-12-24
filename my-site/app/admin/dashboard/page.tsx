@@ -1,44 +1,72 @@
 
+import LoadingScreen from "../../components/LoadingScreen";
 import { Suspense } from "react";
-import { connection } from "next/server";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { requireAdminPage } from "./requireAdminPage";
+import styles from "./page.module.css";
 
-async function DashboardContent() {
-  await connection();
+async function OverviewContent() {
+  // Only admins with Overview permission can access this page.
+  await requireAdminPage("overview");
 
-  const supabase = await createClient();
+  const adminClient = createAdminClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [
+    { data: students },
+    { data: accounts },
+    { data: sessions },
+    { data: reports },
+  ] = await Promise.all([
+    adminClient.from("students").select("id"),
+    adminClient.from("student_accounts").select("student_id,is_active"),
+    adminClient.from("student_sessions").select("id"),
+    adminClient.from("student_reports").select("id"),
+  ]);
 
-  if (!user) {
-    redirect("/admin/login");
-  }
-
-  const { data: admin } = await supabase
-    .from("admins")
-    .select("user_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (!admin) {
-    redirect("/admin/login");
-  }
+  const activeAccounts = (accounts || []).filter(
+    (account) => account.is_active
+  ).length;
 
   return (
-    <main>
-      <h1>Career Colours Dashboard</h1>
-      <p>Welcome, {user.email}</p>
-    </main>
+    <section className={styles.overview}>
+      <div className={styles.overviewCopy}>
+        <p className={styles.kicker}>Admin dashboard</p>
+        <h2>Everything, clearly in view.</h2>
+        <p>
+          Manage students, counselling sessions and shared reports from one
+          place.
+        </p>
+      </div>
+
+      <div className={styles.statGrid}>
+        <article className={styles.statYellow}>
+          <span>Students</span>
+          <strong>{students?.length || 0}</strong>
+        </article>
+
+        <article className={styles.statPink}>
+          <span>Active accounts</span>
+          <strong>{activeAccounts}</strong>
+        </article>
+
+        <article className={styles.statMint}>
+          <span>Sessions</span>
+          <strong>{sessions?.length || 0}</strong>
+        </article>
+
+        <article className={styles.statBlue}>
+          <span>Reports</span>
+          <strong>{reports?.length || 0}</strong>
+        </article>
+      </div>
+    </section>
   );
 }
 
-export default function Dashboard() {
+export default function AdminOverviewPage() {
   return (
-    <Suspense fallback={<p>Loading dashboard...</p>}>
-      <DashboardContent />
+    <Suspense fallback={<LoadingScreen />}>
+      <OverviewContent />
     </Suspense>
   );
 }

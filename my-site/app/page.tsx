@@ -1,68 +1,177 @@
+
+import Image from "next/image";
 import Link from "next/link";
+import ThinkingChallenge from "./components/ThinkingChallenge";
+import styles from "./page.module.css";
 
-const explore = [
-  ["/about#philosophy", "01", "Our philosophy", "Every child has a unique color."],
-  ["/founder", "02", "The founder", "Meet Aastha Rajpal."],
-  ["/vision-mission", "03", "Vision & mission", "Purpose for the future."],
-  ["/about#approach", "04", "Our approach", "Six dimensions, one complete picture."],
-  ["/expertise", "05", "Areas of expertise", "Insight that becomes action."],
-  ["/parents", "06", "For parents", "Look beyond the report card."],
-  ["/testimonials", "07", "Testimonials", "Stories of clarity and growth."],
-];
+import { getPublishedPageContent } from "../lib/website-editor";
+import {
+  DEFAULT_HOME_CONTENT,
+  type HomePageContent,
+} from "@/lib/website-content";
 
-export default function Home() {
+function normalizeHomeContent(
+  value: Record<string, unknown>
+): HomePageContent {
+  return {
+    ...DEFAULT_HOME_CONTENT,
+    ...value,
+
+    portraitImage:
+      typeof value.portraitImage === "string"
+        ? value.portraitImage
+        : DEFAULT_HOME_CONTENT.portraitImage,
+
+    portraitAlt:
+      typeof value.portraitAlt === "string"
+        ? value.portraitAlt
+        : DEFAULT_HOME_CONTENT.portraitAlt,
+
+    founderButtonText:
+      typeof value.founderButtonText === "string"
+        ? value.founderButtonText
+        : DEFAULT_HOME_CONTENT.founderButtonText,
+
+    founderButtonUrl:
+      typeof value.founderButtonUrl === "string"
+        ? value.founderButtonUrl
+        : DEFAULT_HOME_CONTENT.founderButtonUrl,
+
+    aboutButtonText:
+      typeof value.aboutButtonText === "string"
+        ? value.aboutButtonText
+        : DEFAULT_HOME_CONTENT.aboutButtonText,
+
+    aboutButtonUrl:
+      typeof value.aboutButtonUrl === "string"
+        ? value.aboutButtonUrl
+        : DEFAULT_HOME_CONTENT.aboutButtonUrl,
+
+    challengeEyebrow:
+      typeof value.challengeEyebrow === "string"
+        ? value.challengeEyebrow
+        : DEFAULT_HOME_CONTENT.challengeEyebrow,
+
+    challengeHeading:
+      typeof value.challengeHeading === "string"
+        ? value.challengeHeading
+        : DEFAULT_HOME_CONTENT.challengeHeading,
+
+    challengeDescription:
+      typeof value.challengeDescription === "string"
+        ? value.challengeDescription
+        : DEFAULT_HOME_CONTENT.challengeDescription,
+
+    resultsEyebrow:
+      typeof value.resultsEyebrow === "string"
+        ? value.resultsEyebrow
+        : DEFAULT_HOME_CONTENT.resultsEyebrow,
+
+    resultsHeading:
+      typeof value.resultsHeading === "string"
+        ? value.resultsHeading
+        : DEFAULT_HOME_CONTENT.resultsHeading,
+
+    resultsDisclaimer:
+      typeof value.resultsDisclaimer === "string"
+        ? value.resultsDisclaimer
+        : DEFAULT_HOME_CONTENT.resultsDisclaimer,
+
+    resultsSkillsHeading:
+      typeof value.resultsSkillsHeading === "string"
+        ? value.resultsSkillsHeading
+        : DEFAULT_HOME_CONTENT.resultsSkillsHeading,
+
+    questions: Array.isArray(value.questions)
+      ? (value.questions as HomePageContent["questions"])
+      : DEFAULT_HOME_CONTENT.questions,
+
+    resultsSkills: Array.isArray(value.resultsSkills)
+      ? value.resultsSkills.filter(
+          (skill): skill is string =>
+            typeof skill === "string"
+        )
+      : DEFAULT_HOME_CONTENT.resultsSkills,
+  };
+}
+
+export default async function Home() {
+  const savedContent = await getPublishedPageContent(
+    "home",
+    DEFAULT_HOME_CONTENT
+  );
+
+  const content = normalizeHomeContent(savedContent);
+
   return (
-    <>
-      <section className="hero" id="top">
-        <div className="hero-grid wrap">
-          <div className="hero-copy">
-            <p className="eyebrow">Career guidance & holistic development</p>
-            <h1>Discover yourself.<br />Decode your <em>potential.</em><br />Design your future.</h1>
-            <p className="hero-lede">Because the right career begins with understanding who you truly are.</p>
-            <div className="cta-row">
-              <Link className="btn btn-dark" href="/about#approach">Explore our approach <b>→</b></Link>
-              <Link className="text-link" href="/founder">Meet Aastha</Link>
-            </div>
-          </div>
-          <div className="hero-art" aria-hidden="true">
-            <div className="orbit orbit-a" />
-            <div className="orbit orbit-b" />
-            <div className="color-card card-cyan">SELF<br /><b>AWARENESS</b></div>
-            <div className="color-card card-pink">PERSONAL<br /><b>POTENTIAL</b></div>
-            <div className="color-card card-yellow">CAREER<br /><b>CLARITY</b></div>
-            <div className="hero-monogram">CC</div>
+    <main className={styles.homePage}>
+      <section
+        className={styles.portraitSection}
+        aria-label="Career Colors"
+      >
+        <div
+          className={styles.backgroundMotion}
+          aria-hidden="true"
+        />
+
+        <p className={styles.aasthaThought}>
+          The right guidance today can prevent years of confusion tomorrow.
+        </p>
+      
+        <p className={styles.discoveryThought}>
+          Stop guessing. Start discovering!
+        </p>
+
+        <div className={styles.portraitStage}>
+          <div className={styles.orbitOne} aria-hidden="true" />
+          <div className={styles.orbitTwo} aria-hidden="true" />
+
+          <div className={styles.portraitFrame}>
+            <Image
+              src={content.portraitImage}
+              alt={content.portraitAlt}
+              fill
+              sizes="(max-width: 680px) 78vw, 460px"
+              priority
+            />
           </div>
         </div>
-        <div className="marquee"><div>
-          <span>KNOW YOURSELF</span><i>✦</i><span>GROW WITHIN</span><i>✦</i><span>SHINE BEYOND</span><i>✦</i>
-          <span>KNOW YOURSELF</span><i>✦</i><span>GROW WITHIN</span><i>✦</i><span>SHINE BEYOND</span><i>✦</i>
-        </div></div>
+
+        <nav
+          className={styles.primaryActions}
+          aria-label="About Career Colors"
+        >
+          <Link
+            className={styles.actionButton}
+            href={content.founderButtonUrl}
+          >
+            {content.founderButtonText}
+            <span aria-hidden="true">→</span>
+          </Link>
+
+          <Link
+            className={styles.actionButton}
+            href={content.aboutButtonUrl}
+          >
+            {content.aboutButtonText}
+            <span aria-hidden="true">→</span>
+          </Link>
+        </nav>
       </section>
 
-      <section className="section home-explore">
-        <div className="wrap">
-          <div className="section-heading">
-            <p className="kicker">Explore CareerColors</p>
-            <h2>One philosophy.<br />Many paths to clarity.</h2>
-          </div>
-          <div className="explore-grid">
-            {explore.map(([href, num, title, text]) => (
-              <Link className="explore-card" href={href} key={href}>
-                <span>{num}</span><h3>{title}</h3><p>{text}</p><b>Explore →</b>
-              </Link>
-            ))}
-          </div>
+      <section className={styles.guidanceSection} aria-label="College and career guidance">
+        <div className={styles.guidanceArtwork}>
+          <div className={styles.guidanceAccent} aria-hidden="true" />
+          <Image
+            src="/images/college-slope-guidance.png"
+            alt="A student deciding their own career slope"
+            fill
+            sizes="(max-width: 900px) 92vw, 68vw"
+          />
         </div>
       </section>
 
-      <section className="belief">
-        <div className="wrap belief-inner">
-          <p className="kicker">Our belief</p>
-          <h2>Every child deserves to be understood before being guided.</h2>
-          <p>Know yourself. Grow within. Shine beyond.</p>
-          <Link className="btn btn-yellow" href="/contact">Begin a conversation <b>→</b></Link>
-        </div>
-      </section>
-    </>
+      <ThinkingChallenge content={content} />
+    </main>
   );
 }

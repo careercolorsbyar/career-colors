@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function PageHero({ kicker, title, text, href = "/contact", cta = "Start your journey" }: {
+export default function PageHero({ kicker, title, text, href = "/contact", cta = "Contact Us" }: {
   kicker: string;
   title: string;
   text: string;
