@@ -2,10 +2,21 @@
 import Link from "next/link";
 
 import { getPublishedPageContent } from "../../lib/website-editor";
+import type { Metadata } from "next";
+import { getSiteUrl, publicAlternates } from "@/lib/seo";
+import JsonLd from "../components/JsonLd";
+import { breadcrumbSchema } from "@/lib/structured-data";
 import {
   DEFAULT_ABOUT_CONTENT,
   type AboutPageContent,
 } from "../../lib/website-content";
+
+export const metadata: Metadata = {
+  title: "About Career Colours",
+  description:
+    "Learn about Career Colours career counselling, psychometric assessment and personalised career guidance for student development.",
+  alternates: publicAlternates("/about"),
+};
 
 function normalizeAboutContent(
   saved: Partial<AboutPageContent>
@@ -40,9 +51,18 @@ export default async function AboutPage() {
     );
 
   const content = normalizeAboutContent(savedContent);
+  const siteUrl = getSiteUrl();
 
   return (
     <>
+      {siteUrl && (
+        <JsonLd
+          data={breadcrumbSchema([
+            { name: "Home", url: siteUrl },
+            { name: "About", url: `${siteUrl}/about` },
+          ])}
+        />
+      )}
       <section className="hero" id="top">
         <div className="hero-grid wrap">
           <div className="hero-copy">
@@ -71,6 +91,9 @@ export default async function AboutPage() {
                 href={content.founderButtonUrl}
               >
                 {content.founderButtonText}
+              </Link>
+              <Link className="text-link" href="/pricing">
+                Explore Career Guidance Packages
               </Link>
             </div>
           </div>

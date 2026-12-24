@@ -54,7 +54,7 @@ async function EditPageContent({
 
   const { data: page, error: pageError } = await adminClient
     .from("website_pages")
-    .select("id, title, slug, content")
+    .select("id, title, slug, content, seo_title, seo_description")
     .eq("id", id)
     .maybeSingle();
 
@@ -103,6 +103,8 @@ async function EditPageContent({
       <ContentEditor
         id={page.id}
         title={page.title}
+        seoTitle={page.seo_title || ""}
+        seoDescription={page.seo_description || ""}
         heading={content.heading || page.title}
         subheading={content.subheading || ""}
         description={content.description || ""}

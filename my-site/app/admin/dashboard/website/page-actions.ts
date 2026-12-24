@@ -14,8 +14,32 @@ function pageRedirect(error?: string, success?: string): never {
   redirect(`/admin/dashboard/website/pages?${params.toString()}`);
 }
 
+const RESERVED_CMS_SLUGS = new Set([
+  "about",
+  "founder",
+  "pricing",
+  "testimonials",
+  "contact",
+  "admin",
+  "student",
+  "website-preview",
+  "register",
+  "checkout",
+  "order-confirmation",
+  "api",
+  "_next",
+]);
+
 function validatePage(formData: FormData) {
   const title = String(formData.get("title") || "").trim();
+  const seoTitle =
+    formData.has("seoTitle")
+      ? String(formData.get("seoTitle") || "").trim() || null
+      : undefined;
+  const seoDescription =
+    formData.has("seoDescription")
+      ? String(formData.get("seoDescription") || "").trim() || null
+      : undefined;
 
   const slug = String(formData.get("slug") || "")
     .trim()
@@ -35,6 +59,16 @@ function validatePage(formData: FormData) {
     );
   }
 
+  if (slug.startsWith("-") || slug.endsWith("-")) {
+    throw new Error("URL cannot start or end with a hyphen.");
+  }
+
+  if (RESERVED_CMS_SLUGS.has(slug)) {
+    throw new Error(
+      "This URL is reserved for an existing website route. Please choose another URL."
+    );
+  }
+
   if (!Number.isInteger(displayOrder) || displayOrder < 0) {
     throw new Error("Please enter a valid display order.");
   }
@@ -44,6 +78,8 @@ function validatePage(formData: FormData) {
     slug,
     display_order: displayOrder,
     is_published: isPublished,
+    ...(seoTitle !== undefined ? { seo_title: seoTitle } : {}),
+    ...(seoDescription !== undefined ? { seo_description: seoDescription } : {}),
     updated_at: new Date().toISOString(),
   };
 }

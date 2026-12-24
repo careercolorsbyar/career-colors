@@ -4,6 +4,14 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import RegisterContent from "./RegisterContent";
 import LoadingScreen from "../components/LoadingScreen";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 async function RegistrationPackages() {
   await connection();

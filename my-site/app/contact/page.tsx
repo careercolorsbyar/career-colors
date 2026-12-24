@@ -4,6 +4,18 @@ import { getPublishedPageContent } from "@/lib/website-editor";
 import { DEFAULT_CONTACT_CONTENT, type ContactPageContent } from "@/lib/website-content";
 import LoadingScreen from "../components/LoadingScreen";
 import WhatsAppEnquiryLink from "./WhatsAppEnquiryLink";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { getSiteUrl, publicAlternates } from "@/lib/seo";
+import JsonLd from "../components/JsonLd";
+import { breadcrumbSchema } from "@/lib/structured-data";
+
+export const metadata: Metadata = {
+  title: "Contact Career Colours",
+  description:
+    "Contact Career Colours about career counselling, career guidance, psychometric assessment and student development support.",
+  alternates: publicAlternates("/contact"),
+};
 
 async function ContactContent() {
   const published = await getPublishedPageContent<ContactPageContent>("contact", DEFAULT_CONTACT_CONTENT);
@@ -22,6 +34,9 @@ async function ContactContent() {
             <p className="kicker">{content.formKicker}</p>
             <h2>{content.formHeading}</h2>
             <p>{content.formDescription}</p>
+            <Link className="text-link" href="/about">
+              Explore Career Colors' Approach
+            </Link>
 
             <div className="contact-details">
               {content.phone && <a href={`tel:${content.phone.replace(/[^\d+]/g, "")}`}><span>Phone</span><b>{content.phone}</b></a>}
@@ -61,8 +76,17 @@ async function ContactContent() {
 }
 
 export default function ContactPage() {
+  const siteUrl = getSiteUrl();
   return (
     <Suspense fallback={<LoadingScreen />}>
+      {siteUrl && (
+        <JsonLd
+          data={breadcrumbSchema([
+            { name: "Home", url: siteUrl },
+            { name: "Contact", url: `${siteUrl}/contact` },
+          ])}
+        />
+      )}
       <ContactContent />
     </Suspense>
   );

@@ -1,6 +1,18 @@
 import PageHero from "../components/PageHero";
+import Link from "next/link";
 import { getPublishedPageContent } from "@/lib/website-editor";
 import { DEFAULT_TESTIMONIALS_CONTENT, type TestimonialsPageContent } from "@/lib/website-content";
+import type { Metadata } from "next";
+import { getSiteUrl, publicAlternates } from "@/lib/seo";
+import JsonLd from "../components/JsonLd";
+import { breadcrumbSchema } from "@/lib/structured-data";
+
+export const metadata: Metadata = {
+  title: "Student Testimonials",
+  description:
+    "Read student and family experiences with Career Colors career counselling, career guidance and psychometric assessment.",
+  alternates: publicAlternates("/testimonials"),
+};
 
 export default async function TestimonialsPage() {
   const published = await getPublishedPageContent<TestimonialsPageContent>("testimonials", DEFAULT_TESTIMONIALS_CONTENT);
@@ -12,9 +24,18 @@ export default async function TestimonialsPage() {
   const testimonials = content.testimonials
     .filter((testimonial) => testimonial.visible !== false)
     .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+  const siteUrl = getSiteUrl();
 
   return (
     <>
+      {siteUrl && (
+        <JsonLd
+          data={breadcrumbSchema([
+            { name: "Home", url: siteUrl },
+            { name: "Testimonials", url: `${siteUrl}/testimonials` },
+          ])}
+        />
+      )}
       <PageHero kicker={content.heroKicker} title={content.heroHeading} text={content.heroText} />
 
       <section className="section testimonials-section">
@@ -27,6 +48,9 @@ export default async function TestimonialsPage() {
             <a className="btn btn-dark google-reviews" href={content.googleReviewsUrl} target="_blank" rel="noopener noreferrer">
               {content.googleReviewsLabel} <b>↗</b>
             </a>
+            <Link className="text-link" href="/pricing">
+              Explore Career Guidance Packages
+            </Link>
           </div>
 
           <div className="testimonials-grid">

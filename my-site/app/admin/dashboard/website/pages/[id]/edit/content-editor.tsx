@@ -18,6 +18,8 @@ type Design = {
 type Props = {
   id: string;
   title: string;
+  seoTitle: string;
+  seoDescription: string;
   heading: string;
   subheading: string;
   description: string;
@@ -40,6 +42,8 @@ const defaultDesign: Design = {
 export default function ContentEditor({
   id,
   title,
+  seoTitle: initialSeoTitle,
+  seoDescription: initialSeoDescription,
   heading: initialHeading,
   subheading: initialSubheading,
   description: initialDescription,
@@ -54,6 +58,8 @@ export default function ContentEditor({
   const [description, setDescription] = useState(initialDescription);
   const [buttonText, setButtonText] = useState(initialButtonText);
   const [buttonUrl, setButtonUrl] = useState(initialButtonUrl);
+  const [seoTitle, setSeoTitle] = useState(initialSeoTitle);
+  const [seoDescription, setSeoDescription] = useState(initialSeoDescription);
 
   const [design, setDesign] = useState<Design>({
     ...defaultDesign,
@@ -118,6 +124,31 @@ export default function ContentEditor({
 
         <form action={updatePageContent}>
           <input type="hidden" name="id" value={id} />
+
+          <h3 style={sectionHeading}>SEO Settings</h3>
+
+          <label style={labelStyle}>
+            SEO Title
+            <input
+              name="seoTitle"
+              value={seoTitle}
+              onChange={(e) => setSeoTitle(e.target.value)}
+              style={inputStyle}
+            />
+          </label>
+
+          <label style={labelStyle}>
+            SEO Meta Description
+            <textarea
+              name="seoDescription"
+              value={seoDescription}
+              onChange={(e) => setSeoDescription(e.target.value)}
+              rows={3}
+              style={inputStyle}
+            />
+          </label>
+
+          <hr style={dividerStyle} />
 
           <h3 style={sectionHeading}>Page Content</h3>
 

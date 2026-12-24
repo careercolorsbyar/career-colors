@@ -15,6 +15,8 @@ type WebsitePage = {
   id: string;
   title: string;
   slug: string;
+  seo_title: string | null;
+  seo_description: string | null;
   is_published: boolean;
   display_order: number;
 };
@@ -101,8 +103,8 @@ async function WebsitePagesContent({
             <input
               name="slug"
               placeholder="Example: about-us"
-              pattern="[a-z0-9]+(-[a-z0-9]+)*"
-              title="Use lowercase letters, numbers and hyphens only."
+              pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+              title="Use lowercase letters, numbers and hyphens only; do not start or end with a hyphen."
               required
             />
           </label>
@@ -196,8 +198,8 @@ async function WebsitePagesContent({
                 <input
                   name="slug"
                   defaultValue={page.slug}
-                  pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                  title="Use lowercase letters, numbers and hyphens only."
+                  pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                  title="Use lowercase letters, numbers and hyphens only; do not start or end with a hyphen."
                   required
                 />
               </label>

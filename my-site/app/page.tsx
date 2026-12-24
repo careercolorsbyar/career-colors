@@ -3,12 +3,33 @@ import Image from "next/image";
 import Link from "next/link";
 import ThinkingChallenge from "./components/ThinkingChallenge";
 import styles from "./page.module.css";
+import type { Metadata } from "next";
+import { getSiteUrl, publicAlternates } from "@/lib/seo";
+import JsonLd from "./components/JsonLd";
+import { organizationSchema, websiteSchema } from "@/lib/structured-data";
 
 import { getPublishedPageContent } from "../lib/website-editor";
 import {
   DEFAULT_HOME_CONTENT,
   type HomePageContent,
 } from "@/lib/website-content";
+
+export const metadata: Metadata = {
+  title: "Career Guidance & Psychometric Assessment",
+  description:
+    "Career Colours offers career counselling, career guidance and psychometric assessment to help students make informed academic and career decisions.",
+  alternates: publicAlternates("/"),
+  openGraph: {
+    title: "Career Guidance & Psychometric Assessment",
+    description:
+      "Career Colours offers career counselling, career guidance and psychometric assessment to help students make informed academic and career decisions.",
+  },
+  twitter: {
+    title: "Career Guidance & Psychometric Assessment",
+    description:
+      "Career Colours offers career counselling, career guidance and psychometric assessment to help students make informed academic and career decisions.",
+  },
+};
 
 function normalizeHomeContent(
   value: Record<string, unknown>
@@ -103,8 +124,13 @@ export default async function Home() {
 
   const content = normalizeHomeContent(savedContent);
 
+  const siteUrl = getSiteUrl();
+
   return (
     <main className={styles.homePage}>
+      {siteUrl && (
+        <JsonLd data={[organizationSchema(siteUrl), websiteSchema(siteUrl)]} />
+      )}
       <section
         className={styles.portraitSection}
         aria-label="Career Colors"
@@ -114,9 +140,9 @@ export default async function Home() {
           aria-hidden="true"
         />
 
-        <p className={styles.aasthaThought}>
-          The right guidance today can prevent years of confusion tomorrow.
-        </p>
+        <h1 className={styles.aasthaThought}>
+          Career Guidance That Helps Students Discover Their Potential
+        </h1>
       
         <p className={styles.discoveryThought}>
           Stop guessing. Start discovering!
@@ -155,6 +181,9 @@ export default async function Home() {
           >
             {content.aboutButtonText}
             <span aria-hidden="true">→</span>
+          </Link>
+          <Link className="text-link" href="/pricing">
+            Explore Career Guidance Packages
           </Link>
         </nav>
       </section>

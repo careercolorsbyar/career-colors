@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import LoadingScreen from "../components/LoadingScreen";
+import type { Metadata } from "next";
+import { getSiteUrl, publicAlternates } from "@/lib/seo";
+import JsonLd from "../components/JsonLd";
+import { breadcrumbSchema } from "@/lib/structured-data";
 
 type Design = {
   fontFamily: string;
@@ -28,6 +32,60 @@ type PageContent = {
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const { data: page, error } = await supabase
+    .from("website_pages")
+    .select("title, content, seo_title, seo_description")
+    .eq("slug", slug)
+    .eq("is_published", true)
+    .maybeSingle();
+
+  if (error || !page) {
+    return {
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+
+  const content = (page.content || {}) as PageContent;
+  const title =
+    typeof page.seo_title === "string" && page.seo_title.trim()
+      ? page.seo_title.trim()
+      : typeof content.heading === "string" && content.heading.trim()
+        ? content.heading.trim()
+        : page.title;
+  const description =
+    typeof page.seo_description === "string" &&
+    page.seo_description.trim()
+      ? page.seo_description.trim()
+      : typeof content.description === "string" &&
+          content.description.trim()
+        ? content.description.trim()
+        : `${page.title} — Career Colours`;
+
+  return {
+    title,
+    description,
+    robots: {
+      index: true,
+      follow: true,
+    },
+    alternates: publicAlternates(`/${slug}`),
+    openGraph: {
+      title,
+      description,
+    },
+    twitter: {
+      title,
+      description,
+    },
+  };
+}
 
 const defaultDesign: Design = {
   fontFamily: "Arial",
@@ -65,6 +123,7 @@ async function DynamicPageContent({ params }: PageProps) {
   };
 
   const heading = content.heading || page.title;
+  const siteUrl = getSiteUrl();
 
   return (
     <main
@@ -77,6 +136,14 @@ async function DynamicPageContent({ params }: PageProps) {
         fontFamily: design.fontFamily,
       }}
     >
+      {siteUrl && (
+        <JsonLd
+          data={breadcrumbSchema([
+            { name: "Home", url: siteUrl },
+            { name: heading, url: `${siteUrl}/${encodeURIComponent(slug)}` },
+          ])}
+        />
+      )}
       <div
         style={{
           maxWidth: "1100px",

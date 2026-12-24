@@ -29,7 +29,7 @@ export type HomePageContent = {
 
 export const DEFAULT_HOME_CONTENT: HomePageContent = {
   portraitImage: "/images/aastha pic.jpeg",
-  portraitAlt: "Aastha Rajpal",
+  portraitAlt: "Portrait of Aastha Rajpal, founder of Career Colors",
 
   founderButtonText: "Founder",
   founderButtonUrl: "/founder",
@@ -130,9 +130,9 @@ export type AboutPageContent = {
 
 export const DEFAULT_ABOUT_CONTENT: AboutPageContent = {
   heroEyebrow: "Career guidance & holistic development",
-  heroHeading: "Discover yourself.",
-  heroHighlight: "Decode your potential.",
-  heroEnding: "Design your future.",
+  heroHeading: "Career Guidance ",
+  heroHighlight: "That Starts With ",
+  heroEnding: "Knowing Yourself",
   heroDescription:
     "Because the right career begins with understanding who you truly are.",
   exploreButtonText: "Explore our approach",
@@ -222,10 +222,10 @@ export type FounderPageContent = {
 
 export const DEFAULT_FOUNDER_CONTENT: FounderPageContent = {
   heroKicker: "About the founder",
-  heroTitle: "Aastha Rajpal",
+  heroTitle: "Meet Aastha Rajpal, Founder & Lead Career Strategist",
   heroText: "Founder & Lead Career Strategist · Career Analyst · Psychometric Assessment & Student Development Professional",
   profileImage: "/images/aastha pic.jpeg",
-  profileAlt: "Aastha Rajpal",
+  profileAlt: "Portrait of Aastha Rajpal, founder of Career Colors",
   portraitTag: "15+ years in education",
   biographyKicker: "The person behind CareerColors",
   biographyHeading: "Guiding potential with clarity and care.",
@@ -256,7 +256,7 @@ export type ContactPageContent = {
 
 export const DEFAULT_CONTACT_CONTENT: ContactPageContent = {
   heroKicker: "Contact CareerColors",
-  heroTitle: "Begin a conversation.",
+  heroTitle: "Contact Career Colors for Career Guidance",
   heroText: "Share your goals or questions. Our team will help you identify the right next step.",
   heroCtaText: "Explore our approach",
   heroCtaUrl: "/#thinking-challenge",
@@ -328,7 +328,7 @@ export type TestimonialsPageContent = {
 
 export const DEFAULT_TESTIMONIALS_CONTENT: TestimonialsPageContent = {
   heroKicker: "Testimonials",
-  heroHeading: "Stories of clarity, confidence & growth.",
+  heroHeading: "Student and Parent Experiences with Career Guidance",
   heroText: "Experiences shared by students and families guided by CareerColors.",
   sectionKicker: "What families say",
   sectionHeading: "Real journeys. Meaningful outcomes.",

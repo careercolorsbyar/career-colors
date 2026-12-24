@@ -4,7 +4,10 @@ export function getSiteUrl() {
 
   try {
     const url = new URL(value);
-    if (!["http:", "https:"].includes(url.protocol)) return undefined;
+    if (url.protocol !== "https:" || url.username || url.password) return undefined;
+    url.pathname = "/";
+    url.search = "";
+    url.hash = "";
     return url.toString().replace(/\/+$/, "");
   } catch {
     return undefined;

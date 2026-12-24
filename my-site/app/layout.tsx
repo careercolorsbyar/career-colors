@@ -23,21 +23,22 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
   title: {
-    default: "CareerColors | Know Yourself. Grow Within.",
-    template: "%s | CareerColors",
+    default: "Career Colours | Career Guidance & Psychometric Assessment",
+    template: "%s | Career Colours",
   },
   description:
-    "Career counselling and career guidance through psychometric assessment, aptitude analysis and personalised student support.",
-  applicationName: "CareerColors",
+    "Career Colours provides career counselling, career guidance and psychometric assessment to support informed student development and career decisions.",
+  applicationName: "Career Colours",
   openGraph: {
     type: "website",
-    siteName: "CareerColors",
-    title: "CareerColors | Know Yourself. Grow Within.",
+    locale: "en_IN",
+    siteName: "Career Colours",
+    title: "Career Colours | Career Guidance & Psychometric Assessment",
     description:
-      "Career counselling and career guidance through psychometric assessment, aptitude analysis and personalised student support.",
+      "Career counselling, career guidance and psychometric assessment for informed student development and career decisions.",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
   },
 };
 

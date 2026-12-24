@@ -79,7 +79,7 @@ export default function PricingContent({
         <div className={`wrap ${styles.testimonialCalloutInner}`}>
           <p>Many find their path to success</p>
           <Link className={styles.testimonialLink} href="/testimonials">
-            Read More <b aria-hidden="true">→</b>
+            Read Student and Parent Testimonials <b aria-hidden="true">→</b>
           </Link>
         </div>
       </section>

@@ -14,6 +14,14 @@ export async function updatePageContent(formData: FormData) {
   const description = String(formData.get("description") || "").trim();
   const buttonText = String(formData.get("buttonText") || "").trim();
   const buttonUrl = String(formData.get("buttonUrl") || "").trim();
+  const seoTitle =
+    formData.has("seoTitle")
+      ? String(formData.get("seoTitle") || "").trim() || null
+      : undefined;
+  const seoDescription =
+    formData.has("seoDescription")
+      ? String(formData.get("seoDescription") || "").trim() || null
+      : undefined;
 
   const fontFamily = String(formData.get("fontFamily") || "Arial");
   const headingSize = Number(formData.get("headingSize") || 42);
@@ -104,6 +112,10 @@ export async function updatePageContent(formData: FormData) {
     .from("website_pages")
     .update({
       content,
+      ...(seoTitle !== undefined ? { seo_title: seoTitle } : {}),
+      ...(seoDescription !== undefined
+        ? { seo_description: seoDescription }
+        : {}),
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);
