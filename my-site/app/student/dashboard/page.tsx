@@ -343,7 +343,7 @@ async function DashboardContent() {
     <main className={styles.dashboard}>
       <aside className={styles.sidebar}>
         <a className={styles.brand} href="/about" aria-label="Career Colors About page">
-          <img src="/images/career color logo.png" alt="CareerColours" />
+          <img src="/images/career color logo.png" alt="CareerColors" />
         </a>
         <nav className={styles.nav} aria-label="Student dashboard">
           <NavItem href="#overview" icon="home" label="Overview" active />
@@ -365,7 +365,7 @@ async function DashboardContent() {
       <div className={styles.workspace}>
         <header className={styles.mobileHeader}>
           <a className={styles.mobileBrand} href="/about" aria-label="Career Colors About page">
-            <img src="/images/career color logo.png" alt="CareerColours" />
+            <img src="/images/career color logo.png" alt="CareerColors" />
           </a>
           <details className={styles.mobileMenu}>
             <summary aria-label="Open dashboard menu">Menu</summary>

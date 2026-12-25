@@ -104,7 +104,7 @@ export default function AdditionalServicesSection({
       key: initiation.keyId,
       amount: initiation.amount,
       currency: initiation.currency,
-      name: "Career Colours",
+      name: "Career Colors",
       description: initiation.serviceName,
       order_id: initiation.orderId,
       prefill: { name: studentName, email: studentEmail },

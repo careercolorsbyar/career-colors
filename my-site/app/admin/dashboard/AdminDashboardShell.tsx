@@ -127,7 +127,7 @@ export default function AdminDashboardShell({
         <div className={styles.brand}>
           <img
             src="/images/career color logo.png"
-            alt="CareerColours"
+            alt="CareerColors"
           />
           <span>Admin portal</span>
         </div>
@@ -259,7 +259,7 @@ export default function AdminDashboardShell({
           </label>
 
           <div className={styles.headerTitle}>
-            <p>CareerColours</p>
+            <p>CareerColors</p>
             <h1>Administration</h1>
           </div>
 

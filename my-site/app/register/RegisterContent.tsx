@@ -172,7 +172,7 @@ function RegisterForm({ packages }: { packages: Package[] }) {
         <h1>Start shaping a meaningful future.</h1>
         <p>
           Complete the three short steps below to begin your Career
-          Colours journey.
+          Colors journey.
         </p>
 
         <div className={styles.selectedPlan}>

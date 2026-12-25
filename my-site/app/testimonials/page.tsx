@@ -1,5 +1,4 @@
 import PageHero from "../components/PageHero";
-import Link from "next/link";
 import { getPublishedPageContent } from "@/lib/website-editor";
 import { DEFAULT_TESTIMONIALS_CONTENT, type TestimonialsPageContent } from "@/lib/website-content";
 import type { Metadata } from "next";
@@ -48,9 +47,6 @@ export default async function TestimonialsPage() {
             <a className="btn btn-dark google-reviews" href={content.googleReviewsUrl} target="_blank" rel="noopener noreferrer">
               {content.googleReviewsLabel} <b>↗</b>
             </a>
-            <Link className="text-link" href="/pricing">
-              Explore Career Guidance Packages
-            </Link>
           </div>
 
           <div className="testimonials-grid">

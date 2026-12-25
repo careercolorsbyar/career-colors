@@ -12,9 +12,9 @@ import {
 } from "../../lib/website-content";
 
 export const metadata: Metadata = {
-  title: "About Career Colours",
+  title: "About Career Colors",
   description:
-    "Learn about Career Colours career counselling, psychometric assessment and personalised career guidance for student development.",
+    "Learn about Career Colors career counselling, psychometric assessment and personalised career guidance for student development.",
   alternates: publicAlternates("/about"),
 };
 
@@ -91,9 +91,6 @@ export default async function AboutPage() {
                 href={content.founderButtonUrl}
               >
                 {content.founderButtonText}
-              </Link>
-              <Link className="text-link" href="/pricing">
-                Explore Career Guidance Packages
               </Link>
             </div>
           </div>

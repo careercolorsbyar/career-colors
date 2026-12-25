@@ -14,7 +14,7 @@ export default function StudentLoginPage() {
         <Image
           className={styles.logo}
           src="/images/career color logo.png"
-          alt="CareerColours"
+          alt="CareerColors"
           width={190}
           height={72}
         />

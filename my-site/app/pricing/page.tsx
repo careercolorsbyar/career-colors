@@ -14,7 +14,7 @@ import { breadcrumbSchema, serviceSchema } from "@/lib/structured-data";
 export const metadata: Metadata = {
   title: "Career Guidance Packages",
   description:
-    "Explore Career Colours career counselling and psychometric assessment packages for career guidance and student development.",
+    "Explore Career Colors career counselling and psychometric assessment packages for career guidance and student development.",
   alternates: publicAlternates("/pricing"),
 };
 

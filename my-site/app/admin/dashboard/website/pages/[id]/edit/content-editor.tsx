@@ -260,7 +260,7 @@ export default function ContentEditor({
 
           <hr style={dividerStyle} />
 
-          <h3 style={sectionHeading}>Colours</h3>
+          <h3 style={sectionHeading}>Colors</h3>
 
           <label style={labelStyle}>
             Text colour
@@ -350,7 +350,7 @@ export default function ContentEditor({
         <iframe
           ref={previewRef}
           src={`/website-preview/${id}`}
-          title="CareerColours website preview"
+          title="CareerColors website preview"
           onLoad={sendPreviewUpdate}
           style={iframeStyle}
         />

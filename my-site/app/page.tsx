@@ -17,17 +17,17 @@ import {
 export const metadata: Metadata = {
   title: "Career Guidance & Psychometric Assessment",
   description:
-    "Career Colours offers career counselling, career guidance and psychometric assessment to help students make informed academic and career decisions.",
+    "Career Colors offers career counselling, career guidance and psychometric assessment to help students make informed academic and career decisions.",
   alternates: publicAlternates("/"),
   openGraph: {
     title: "Career Guidance & Psychometric Assessment",
     description:
-      "Career Colours offers career counselling, career guidance and psychometric assessment to help students make informed academic and career decisions.",
+      "Career Colors offers career counselling, career guidance and psychometric assessment to help students make informed academic and career decisions.",
   },
   twitter: {
     title: "Career Guidance & Psychometric Assessment",
     description:
-      "Career Colours offers career counselling, career guidance and psychometric assessment to help students make informed academic and career decisions.",
+      "Career Colors offers career counselling, career guidance and psychometric assessment to help students make informed academic and career decisions.",
   },
 };
 
@@ -181,9 +181,6 @@ export default async function Home() {
           >
             {content.aboutButtonText}
             <span aria-hidden="true">→</span>
-          </Link>
-          <Link className="text-link" href="/pricing">
-            Explore Career Guidance Packages
           </Link>
         </nav>
       </section>

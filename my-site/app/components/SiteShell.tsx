@@ -14,7 +14,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     <>
       <nav className={menuOpen ? "nav open" : "nav"}>
         <div className="nav-inner wrap">
-          <Link className="brand" href="/about" aria-label="CareerColors About page" onClick={() => setMenuOpen(false)}>
+          <Link className="brand" href="/" aria-label="Career Colors homepage" onClick={() => setMenuOpen(false)}>
             <img src="/images/career color logo.png" alt="Career Colors logo" />
           </Link>
           <button className="menu-btn" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>

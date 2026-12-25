@@ -10,7 +10,7 @@ import { breadcrumbSchema, personSchema } from "@/lib/structured-data";
 export const metadata: Metadata = {
   title: "Founder Aastha Rajpal",
   description:
-    "Meet Aastha Rajpal, founder of Career Colours, and her approach to career counselling, psychometric assessment and student development.",
+    "Meet Aastha Rajpal, founder of Career Colors, and her approach to career counselling, psychometric assessment and student development.",
   alternates: publicAlternates("/founder"),
 };
 

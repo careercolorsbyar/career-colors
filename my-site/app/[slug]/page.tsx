@@ -34,6 +34,7 @@ type PageProps = {
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  await connection();
   const { slug } = await params;
   const supabase = await createClient();
   const { data: page, error } = await supabase
@@ -66,7 +67,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       : typeof content.description === "string" &&
           content.description.trim()
         ? content.description.trim()
-        : `${page.title} — Career Colours`;
+        : `${page.title} — Career Colors`;
 
   return {
     title,

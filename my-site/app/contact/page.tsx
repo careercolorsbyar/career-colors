@@ -11,9 +11,9 @@ import JsonLd from "../components/JsonLd";
 import { breadcrumbSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
-  title: "Contact Career Colours",
+  title: "Contact Career Colors",
   description:
-    "Contact Career Colours about career counselling, career guidance, psychometric assessment and student development support.",
+    "Contact Career Colors about career counselling, career guidance, psychometric assessment and student development support.",
   alternates: publicAlternates("/contact"),
 };
 
@@ -45,8 +45,14 @@ async function ContactContent() {
               {content.whatsapp && <a href={`https://wa.me/${content.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><b>{content.whatsapp}</b></a>}
               <div className="contact-social">
                 <span>Follow</span>
-                <a href="https://www.instagram.com/rajpalaastha?utm_source=qr&jplx=MW5vM2MzZnNpZDR1Nw%3D%3D" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-                <a href="https://www.facebook.com/people/Career-Colors-The-Career-Counsellors/61574978527851/?rdid=kwyP36awC9LC1IF2&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1ACvDqbTUX%2F" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+                <a className="contact-social-link" href="https://www.instagram.com/rajpalaastha?utm_source=qr&jplx=MW5vM2MzZnNpZDR1Nw%3D%3D" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.5" cy="6.5" r="1.25" fill="currentColor" /></svg>
+                  Instagram ↗
+                </a>
+                <a className="contact-social-link" href="https://www.facebook.com/people/Career-Colors-The-Career-Counsellors/61574978527851/?rdid=kwyP36awC9LC1IF2&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1ACvDqbTUX%2F" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 8.1V6.8c0-.7.5-.9.9-.9h2.3V2.2h-3.1c-3.5 0-4.3 2.6-4.3 4.3v1.6H7.8V12H10v9.8h4.2V12h3l.4-3.9h-3.4Z" fill="currentColor" /></svg>
+                  Facebook ↗
+                </a>
               </div>
             </div>
           </div>
