@@ -77,18 +77,26 @@ export async function POST(request: NextRequest) {
     }
 
     if (!signature || !eventId || eventId.length > 255) {
-      return NextResponse.json(
-        { success: false, message: "Invalid webhook headers." },
-        { status: 400 }
-      );
-    }
+  console.error("Razorpay webhook rejected: missing or invalid headers", {
+    hasSignature: Boolean(signature),
+    hasEventId: Boolean(eventId),
+    eventIdLength: eventId.length,
+  });
 
-    if (!verifySignature(rawBody, signature, webhookSecret)) {
-      return NextResponse.json(
-        { success: false, message: "Invalid webhook signature." },
-        { status: 400 }
-      );
-    }
+  return NextResponse.json(
+    { success: false, message: "Invalid webhook headers." },
+    { status: 400 }
+  );
+}
+
+   if (!verifySignature(rawBody, signature, webhookSecret)) {
+  console.error("Razorpay webhook rejected: signature verification failed.");
+
+  return NextResponse.json(
+    { success: false, message: "Invalid webhook signature." },
+    { status: 400 }
+  );
+}
 
     let event: RazorpayWebhookEvent;
 
