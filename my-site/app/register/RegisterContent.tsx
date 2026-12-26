@@ -12,6 +12,8 @@ import { useSearchParams } from "next/navigation";
 import LoadingScreen from "../components/LoadingScreen";
 import styles from "./page.module.css";
 
+export {};
+
 type Package = {
   id: string;
   name: string;
@@ -37,6 +39,42 @@ type RegistrationValues = {
   minorConsent: boolean;
 };
 
+type RazorpayCheckoutResponse = {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+};
+
+type RegistrationRazorpayOptions = {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  prefill: {
+    name: string;
+    email: string;
+    contact?: string;
+  };
+  notes: {
+    order_reference: string;
+  };
+  theme: {
+    color: string;
+  };
+  handler: (
+    response: RazorpayCheckoutResponse
+  ) => void | Promise<void>;
+  modal: {
+    ondismiss: () => void;
+  };
+};
+
+type RazorpayInstance = {
+  open: () => void;
+};
+
 const initialValues: RegistrationValues = {
   studentName: "",
   studentEmail: "",
@@ -52,6 +90,47 @@ const initialValues: RegistrationValues = {
   guardianEmail: "",
   minorConsent: false,
 };
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    const razorpayWindow = window as any;
+
+    if (razorpayWindow.Razorpay) {
+      resolve(true);
+      return;
+    }
+
+    const existingScript = document.querySelector(
+      'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+    ) as HTMLScriptElement | null;
+
+    if (existingScript) {
+      existingScript.addEventListener("load", () => {
+        resolve(Boolean(razorpayWindow.Razorpay));
+      });
+
+      existingScript.addEventListener("error", () => {
+        resolve(false);
+      });
+
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+
+    script.onload = () => {
+      resolve(Boolean(razorpayWindow.Razorpay));
+    };
+
+    script.onerror = () => {
+      resolve(false);
+    };
+
+    document.body.appendChild(script);
+  });
+}
 
 function RegisterForm({ packages }: { packages: Package[] }) {
   const searchParams = useSearchParams();
@@ -79,6 +158,7 @@ function RegisterForm({ packages }: { packages: Package[] }) {
 
   const [step, setStep] = useState(1);
   const [values, setValues] = useState<RegistrationValues>(initialValues);
+  const [registrationRequestId] = useState(() => crypto.randomUUID());
   const [registrationComplete, setRegistrationComplete] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -118,11 +198,13 @@ function RegisterForm({ packages }: { packages: Package[] }) {
   };
 
   const handleRegistrationSubmit = async () => {
+    if (isSubmitting || registrationComplete) return;
+
     setIsSubmitting(true);
     setSubmitError("");
 
     try {
-      const response = await fetch("/api/registrations", {
+      const registrationResponse = await fetch("/api/registrations", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -130,16 +212,150 @@ function RegisterForm({ packages }: { packages: Package[] }) {
         body: JSON.stringify({
           ...values,
           packageId: selectedPackage.id,
+          registrationRequestId,
         }),
       });
 
-      const result = await response.json();
+      const registrationResult = await registrationResponse.json();
 
-      if (!response.ok) {
-        throw new Error(result.error || "Registration failed.");
+      if (
+        !registrationResponse.ok ||
+        registrationResult.success !== true ||
+        typeof registrationResult.orderId !== "string"
+      ) {
+        throw new Error(
+          registrationResult.error ||
+            registrationResult.message ||
+            "Registration failed."
+        );
       }
 
-      setRegistrationComplete(true);
+      const orderId = registrationResult.orderId;
+
+      const orderResponse = await fetch("/api/razorpay/create-order", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          orderId,
+          registrationRequestId,
+        }),
+      });
+
+      const orderResult = await orderResponse.json();
+
+      if (
+        !orderResponse.ok ||
+        orderResult.success !== true ||
+        typeof orderResult.keyId !== "string" ||
+        typeof orderResult.razorpayOrderId !== "string" ||
+        typeof orderResult.amount !== "number"
+      ) {
+        throw new Error(
+          orderResult.message || "Unable to prepare payment."
+        );
+      }
+
+      const scriptLoaded = await loadRazorpayScript();
+      const razorpayWindow = window as any;
+
+      if (!scriptLoaded || !razorpayWindow.Razorpay) {
+        throw new Error(
+          "Unable to load the payment window. Please try again."
+        );
+      }
+
+      await new Promise<void>((resolve, reject) => {
+        let verificationStarted = false;
+
+        const checkoutOptions: RegistrationRazorpayOptions = {
+          key: orderResult.keyId,
+          amount: orderResult.amount,
+          currency: orderResult.currency || "INR",
+          name: "Career Colors",
+          description: selectedPackage.name,
+          order_id: orderResult.razorpayOrderId,
+
+          prefill: {
+            name: values.studentName,
+            email: values.studentEmail,
+            contact: values.studentPhone,
+          },
+
+          notes: {
+            order_reference: orderResult.orderReference || "",
+          },
+
+          theme: {
+            color: "#ffd25d",
+          },
+
+          handler: async (paymentResponse) => {
+            if (verificationStarted) return;
+            verificationStarted = true;
+
+            try {
+              const verificationResponse = await fetch(
+                "/api/razorpay/verify-payment",
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    orderId,
+                    registrationRequestId,
+                    razorpay_order_id:
+                      paymentResponse.razorpay_order_id,
+                    razorpay_payment_id:
+                      paymentResponse.razorpay_payment_id,
+                    razorpay_signature:
+                      paymentResponse.razorpay_signature,
+                  }),
+                }
+              );
+
+              const verificationResult =
+                await verificationResponse.json();
+
+              if (
+                !verificationResponse.ok ||
+                verificationResult.success !== true ||
+                verificationResult.paymentStatus !== "paid"
+              ) {
+                throw new Error(
+                  verificationResult.message ||
+                    "Payment verification failed. Please contact us before retrying."
+                );
+              }
+
+              setRegistrationComplete(true);
+              resolve();
+            } catch (error) {
+              reject(error);
+            }
+          },
+
+          modal: {
+            ondismiss: () => {
+              if (!verificationStarted) {
+                reject(
+                  new Error(
+                    "Payment window closed. Your registration is saved, but payment is still pending."
+                  )
+                );
+              }
+            },
+          },
+        };
+
+        const checkout = new razorpayWindow.Razorpay!(
+          checkoutOptions as unknown as Record<string, unknown>
+        );
+
+        checkout.open();
+      });
     } catch (error) {
       setSubmitError(
         error instanceof Error
@@ -481,15 +697,14 @@ function RegisterForm({ packages }: { packages: Package[] }) {
                   <span>✓</span>
                   <div>
                     <strong>
-                      Registration received successfully!
+                      Registration and payment successful!
                     </strong>
                     <p>
-                      Your student details and package order have been
-                      saved successfully.
+                      Your student details and package order have
+                      been saved successfully.
                     </p>
                     <p>
-                      Online payment through Razorpay will be available
-                      soon. Your payment is currently pending.
+                      Your payment has been verified successfully.
                     </p>
                   </div>
                 </div>
@@ -501,7 +716,7 @@ function RegisterForm({ packages }: { packages: Package[] }) {
                   disabled={isSubmitting}
                 >
                   {isSubmitting
-                    ? "Submitting registration..."
+                    ? "Processing payment..."
                     : "Pay Now"}
                   {!isSubmitting && <b>→</b>}
                 </button>
@@ -512,6 +727,7 @@ function RegisterForm({ packages }: { packages: Package[] }) {
                   className={styles.secondaryButton}
                   type="button"
                   onClick={() => setStep(2)}
+                  disabled={isSubmitting || registrationComplete}
                 >
                   ← Previous
                 </button>

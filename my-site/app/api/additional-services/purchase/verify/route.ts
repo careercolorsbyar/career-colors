@@ -1,3 +1,4 @@
+
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
 
   const signatureBuffer = Buffer.from(signature, "hex");
   const expectedBuffer = Buffer.from(expectedSignature, "hex");
+
   if (
     signatureBuffer.length !== expectedBuffer.length ||
     !timingSafeEqual(signatureBuffer, expectedBuffer)
@@ -45,11 +47,13 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
 
   const adminClient = createAdminClient();
+
   const { data: account } = await adminClient
     .from("student_accounts")
     .select("student_id,is_active")
@@ -68,11 +72,13 @@ export async function POST(request: Request) {
       },
     }
   );
+
   if (!paymentResponse.ok) {
     return NextResponse.json({ error: "Could not verify payment." }, { status: 502 });
   }
 
   const payment = await paymentResponse.json();
+
   if (
     payment.order_id !== orderId ||
     payment.id !== paymentId ||
@@ -112,15 +118,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Purchase permission is not currently granted." }, { status: 403 });
   }
 
-  if (purchase.payment_status?.toLowerCase() === "captured") {
-    return NextResponse.json({ success: true });
+  if (purchase.payment_status?.toLowerCase() === "paid") {
+    return NextResponse.json({ success: true, paymentStatus: "paid" });
   }
 
   const now = new Date().toISOString();
+
   const { error: updateError } = await adminClient
     .from("additional_service_purchases")
     .update({
-      payment_status: "captured",
+      payment_status: "paid",
+      razorpay_payment_id: paymentId,
       access_status: "granted",
       granted_at: now,
       updated_at: now,
@@ -129,11 +137,13 @@ export async function POST(request: Request) {
     .eq("student_id", account.student_id);
 
   if (updateError) {
+    console.error("Additional service payment update failed:", updateError);
+
     return NextResponse.json(
       { error: "Could not save verified purchase." },
       { status: 500 }
     );
   }
 
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ success: true, paymentStatus: "paid" });
 }

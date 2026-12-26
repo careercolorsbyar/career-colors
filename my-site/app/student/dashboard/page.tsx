@@ -151,45 +151,76 @@ function normalizeStatus(value: string) {
   return value.trim().toLowerCase().replace(/[\s-]+/g, "_");
 }
 
-function paymentStatusLabel(orderStatus: string, payments: PackagePayment[], orderPaymentMode: string | null = null) {
-  const normalizedOrderStatus = normalizeStatus(orderStatus);
-  const successfulStatuses = new Set(["paid", "success", "succeeded", "successful", "verified", "completed", "captured"]);
-  const pendingStatuses = new Set(["pending", "processing", "initiated", "created"]);
-  const failedStatuses = new Set(["failed", "cancelled", "canceled", "declined", "error"]);
-  const refundedStatuses = new Set(["refunded", "refund", "partially_refunded"]);
 
-  if (refundedStatuses.has(normalizedOrderStatus) || payments.some((payment) => refundedStatuses.has(normalizeStatus(payment.payment_status)))) {
+function paymentStatusLabel(
+  orderStatus: string,
+  payments: PackagePayment[],
+  orderPaymentMode: string | null = null
+) {
+  const normalizedOrderStatus = normalizeStatus(orderStatus);
+
+  const successfulStatuses = new Set([
+    "paid", "success", "succeeded", "successful",
+    "verified", "completed", "captured"
+  ]);
+
+  const pendingStatuses = new Set([
+    "pending", "processing", "initiated", "created"
+  ]);
+
+  const failedStatuses = new Set([
+    "failed", "cancelled", "canceled", "declined", "error"
+  ]);
+
+  const refundedStatuses = new Set([
+    "refunded", "refund", "partially_refunded"
+  ]);
+
+  const paymentStatuses = payments.map((payment) =>
+    normalizeStatus(payment.payment_status)
+  );
+
+  if (
+    refundedStatuses.has(normalizedOrderStatus) ||
+    paymentStatuses.some((status) => refundedStatuses.has(status))
+  ) {
     return "Refunded";
   }
 
-  const realPayments = payments.filter((payment) => !payment.is_demo);
-  const hasDemoPayment = payments.some((payment) => payment.is_demo) || normalizeStatus(orderPaymentMode || "") === "demo";
-  if (hasDemoPayment && realPayments.length === 0) {
-    if (failedStatuses.has(normalizedOrderStatus) || payments.some((payment) => failedStatuses.has(normalizeStatus(payment.payment_status)))) {
-      return "Payment Failed";
-    }
-    return "Payment Pending";
-  }
-
-  if (realPayments.some((payment) => successfulStatuses.has(normalizeStatus(payment.payment_status))) &&
-      successfulStatuses.has(normalizedOrderStatus)) {
+  // Successful payments take priority, including Razorpay Test Mode.
+  if (
+    successfulStatuses.has(normalizedOrderStatus) &&
+    paymentStatuses.some((status) => successfulStatuses.has(status))
+  ) {
     return "Paid";
   }
 
-  if (successfulStatuses.has(normalizedOrderStatus) && realPayments.length === 0 && !hasDemoPayment) {
-    return "Paid";
-  }
-
-  if (failedStatuses.has(normalizedOrderStatus) || realPayments.some((payment) => failedStatuses.has(normalizeStatus(payment.payment_status)))) {
+  if (
+    failedStatuses.has(normalizedOrderStatus) ||
+    paymentStatuses.some((status) => failedStatuses.has(status))
+  ) {
     return "Payment Failed";
   }
 
-  if (pendingStatuses.has(normalizedOrderStatus) || realPayments.some((payment) => pendingStatuses.has(normalizeStatus(payment.payment_status))) || realPayments.length === 0) {
+  const hasDemoPayment =
+    payments.some((payment) => payment.is_demo) ||
+    normalizeStatus(orderPaymentMode || "") === "demo";
+
+  if (hasDemoPayment) {
+    return "Payment Pending";
+  }
+
+  if (
+    pendingStatuses.has(normalizedOrderStatus) ||
+    paymentStatuses.some((status) => pendingStatuses.has(status)) ||
+    payments.length === 0
+  ) {
     return "Payment Pending";
   }
 
   return formatStatus(orderStatus);
 }
+
 
 async function DashboardContent() {
   await connection();

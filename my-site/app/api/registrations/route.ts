@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -119,9 +120,25 @@ export async function POST(request: Request) {
       );
     }
 
+    const registrationRequestId = body.registrationRequestId;
+
+    if (
+      typeof registrationRequestId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        registrationRequestId
+      )
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Invalid registration request. Please refresh and try again.",
+        },
+        { status: 400 }
+      );
+    }
+
     const supabase = createAdminClient();
 
-    // Fetch the selected package from the database.
     const { data: selectedPackage, error: packageError } = await supabase
       .from("packages")
       .select(
@@ -135,12 +152,13 @@ export async function POST(request: Request) {
       console.error("Package lookup error:", packageError);
 
       return NextResponse.json(
-        { error: "Selected package is unavailable. Please choose another." },
+        {
+          error: "Selected package is unavailable. Please choose another.",
+        },
         { status: 400 }
       );
     }
 
-    // Create registration and order using verified database prices.
     const { data, error } = await supabase.rpc(
       "create_registration_order",
       {
@@ -161,6 +179,7 @@ export async function POST(request: Request) {
         p_original_price: selectedPackage.original_price,
         p_discount_percentage: selectedPackage.discount_percentage,
         p_final_price: selectedPackage.final_price,
+        p_registration_request_id: registrationRequestId,
       }
     );
 
@@ -173,16 +192,35 @@ export async function POST(request: Request) {
       );
     }
 
+    if (
+      !data ||
+      data.success !== true ||
+      !data.student_id ||
+      !data.order_id ||
+      !data.order_reference
+    ) {
+      console.error("Invalid registration RPC response:", data);
+
+      return NextResponse.json(
+        { error: "Unable to complete registration. Please try again." },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json(
       {
         success: true,
-        message: "Registration and package order created successfully.",
+        message: data.reused
+          ? "Existing registration retrieved successfully."
+          : "Registration and package order created successfully.",
+        reused: Boolean(data.reused),
         studentId: data.student_id,
         orderId: data.order_id,
         orderReference: data.order_reference,
+        registrationRequestId,
         paymentStatus: "pending",
       },
-      { status: 201 }
+      { status: data.reused ? 200 : 201 }
     );
   } catch (error) {
     console.error("Registration API error:", error);
