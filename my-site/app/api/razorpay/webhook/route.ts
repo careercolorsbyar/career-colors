@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const runtime = "nodejs";
 
 type RazorpayWebhookEvent = {
   event?: string;
