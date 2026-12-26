@@ -3,6 +3,11 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  isLoginRateLimited,
+  recordFailedLogin,
+  clearLoginRateLimit,
+} from "@/lib/login-rate-limit";
 import { redirect } from "next/navigation";
 
 export async function loginStudent(formData: FormData) {
@@ -10,6 +15,12 @@ export async function loginStudent(formData: FormData) {
   const password = String(formData.get("password") || "");
 
   if (!studentCode || !password) {
+    redirect("/student/login?error=invalid");
+  }
+
+  const blocked = await isLoginRateLimited("student", studentCode);
+
+  if (blocked) {
     redirect("/student/login?error=invalid");
   }
 
@@ -22,6 +33,7 @@ export async function loginStudent(formData: FormData) {
     .maybeSingle();
 
   if (!account || !account.is_active) {
+    await recordFailedLogin("student", studentCode);
     redirect("/student/login?error=invalid");
   }
 
@@ -29,6 +41,7 @@ export async function loginStudent(formData: FormData) {
     await adminClient.auth.admin.getUserById(account.auth_user_id);
 
   if (userError || !authUser.user?.email) {
+    await recordFailedLogin("student", studentCode);
     redirect("/student/login?error=invalid");
   }
 
@@ -40,8 +53,11 @@ export async function loginStudent(formData: FormData) {
   });
 
   if (error) {
+    await recordFailedLogin("student", studentCode);
     redirect("/student/login?error=invalid");
   }
+
+  await clearLoginRateLimit("student", studentCode);
 
   redirect("/student/dashboard");
 }
