@@ -171,6 +171,72 @@ export async function createStudentAccount(formData: FormData) {
     studentAccountRedirect("This student does not have an email address.");
   }
 
+  // Independently verify that the selected student has a paid package order
+  // and a matching paid payment record.
+  const { data: paidOrders, error: paidOrdersError } = await adminClient
+    .from("package_orders")
+    .select("id,student_id,payment_status")
+    .eq("student_id", studentId)
+    .eq("payment_status", "paid");
+
+  if (paidOrdersError) {
+    studentAccountRedirect("Could not verify the student's payment.");
+  }
+
+  const verifiedOrders = (paidOrders || []).filter(
+    (order) =>
+      order.id &&
+      order.student_id === studentId &&
+      order.payment_status === "paid"
+  );
+
+  if (verifiedOrders.length === 0) {
+    studentAccountRedirect(
+      "This student does not have a confirmed paid package order."
+    );
+  }
+
+  const { data: orderPayments, error: paidPaymentsError } = await adminClient
+    .from("payments")
+    .select("order_id,payment_status")
+    .in(
+      "order_id",
+      verifiedOrders.map((order) => order.id)
+    );
+
+  if (paidPaymentsError) {
+    studentAccountRedirect("Could not verify the student's payment record.");
+  }
+
+  const refundedStatuses = new Set([
+    "refunded",
+    "refund",
+    "partially_refunded",
+  ]);
+  const normalizeStatus = (value: string) =>
+    value.trim().toLowerCase().replace(/[\s-]+/g, "_");
+
+  const hasMatchingPaidPayment = verifiedOrders.some((order) => {
+    const associatedPayments = (orderPayments || []).filter(
+      (payment) => payment.order_id === order.id
+    );
+
+    return (
+      !associatedPayments.some((payment) =>
+        refundedStatuses.has(normalizeStatus(payment.payment_status))
+      ) &&
+      associatedPayments.some(
+        (payment) => normalizeStatus(payment.payment_status) === "paid"
+      )
+    );
+  });
+
+  if (!hasMatchingPaidPayment) {
+    studentAccountRedirect(
+      "This student's package order does not have a confirmed paid payment record."
+    );
+  }
+
   // Check whether this student already has an account.
   const { data: existingStudentAccount, error: accountCheckError } =
     await adminClient

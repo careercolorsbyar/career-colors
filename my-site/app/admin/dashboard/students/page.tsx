@@ -8,6 +8,111 @@ import { Suspense } from "react";
 import LoadingScreen from "@/app/components/LoadingScreen";
 import styles from "../page.module.css";
 
+function normalizeStatus(value: string | null | undefined) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
+}
+
+function paymentStatusForStudent(
+  studentId: string,
+  orders: Array<{
+    id: string;
+    student_id: string;
+    payment_status: string;
+    created_at: string;
+  }>,
+  payments: Array<{
+    order_id: string;
+    payment_status: string;
+    created_at: string;
+  }>,
+  paymentVerificationFailed = false
+) {
+  if (paymentVerificationFailed) return "Verification error";
+
+  const studentOrders = orders
+    .filter((order) => order.student_id === studentId)
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+
+  const refundedStatuses = new Set(["refunded", "refund", "partially_refunded"]);
+  const failedStatuses = new Set([
+    "failed",
+    "cancelled",
+    "canceled",
+    "declined",
+    "error",
+  ]);
+  const pendingStatuses = new Set([
+    "pending",
+    "processing",
+    "initiated",
+    "created",
+  ]);
+  const paidStatuses = new Set(["paid"]);
+
+  for (const order of studentOrders) {
+    const orderStatus = normalizeStatus(order.payment_status);
+    const associatedPayments = payments
+      .filter((payment) => payment.order_id === order.id)
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+
+    if (
+      paidStatuses.has(orderStatus) &&
+      associatedPayments.some(
+        (payment) =>
+          normalizeStatus(payment.payment_status) === "paid"
+      ) &&
+      !associatedPayments.some((payment) =>
+        refundedStatuses.has(normalizeStatus(payment.payment_status))
+      ) &&
+      !refundedStatuses.has(orderStatus)
+    ) {
+      return "Paid";
+    }
+  }
+
+  const latestOrder = studentOrders[0];
+  if (!latestOrder) return "Unpaid";
+
+  const orderStatus = normalizeStatus(latestOrder.payment_status);
+  const latestPayment = payments
+    .filter((payment) => payment.order_id === latestOrder.id)
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+  const paymentStatus = normalizeStatus(latestPayment?.payment_status);
+
+  if (
+    refundedStatuses.has(orderStatus) ||
+    refundedStatuses.has(paymentStatus)
+  ) {
+    return "Refunded";
+  }
+
+  if (
+    failedStatuses.has(orderStatus) ||
+    failedStatuses.has(paymentStatus)
+  ) {
+    return "Failed";
+  }
+
+  if (
+    pendingStatuses.has(orderStatus) ||
+    pendingStatuses.has(paymentStatus)
+  ) {
+    return "Pending";
+  }
+
+  if (
+    paidStatuses.has(orderStatus) &&
+    paidStatuses.has(paymentStatus)
+  ) {
+    return "Paid";
+  }
+
+  return "Unpaid";
+}
+
 async function StudentsContent({
   searchParams,
 }: {
@@ -40,6 +145,48 @@ async function StudentsContent({
   const { data: accounts } = await adminClient
     .from("student_accounts")
     .select("student_id,student_code,is_active");
+
+  const studentsForOrders = students || [];
+  const ordersResult =
+    studentsForOrders.length > 0
+      ? await adminClient
+          .from("package_orders")
+          .select("id,student_id,payment_status,created_at")
+          .in(
+            "student_id",
+            studentsForOrders.map((student) => student.id)
+          )
+      : null;
+  const { data: orders } = ordersResult || {
+    data: [] as Array<{
+      id: string;
+      student_id: string;
+      payment_status: string;
+      created_at: string;
+    }>,
+  };
+  const ordersError = ordersResult?.error;
+
+  const packageOrders = orders || [];
+  const paymentsResult =
+    packageOrders.length > 0
+      ? await adminClient
+          .from("payments")
+          .select("order_id,payment_status,created_at")
+          .in(
+            "order_id",
+            packageOrders.map((order) => order.id)
+          )
+      : null;
+  const { data: payments } = paymentsResult || {
+    data: [] as Array<{
+      order_id: string;
+      payment_status: string;
+      created_at: string;
+    }>,
+  };
+  const paymentsError = paymentsResult?.error;
+  const paymentVerificationFailed = Boolean(ordersError || paymentsError);
 
   const { data: permissions } = await adminClient
     .from("student_psychometric_permissions")
@@ -114,16 +261,46 @@ async function StudentsContent({
           <p>
             Select a registered student and assign secure portal credentials.
           </p>
+          <p>
+            Only paid students without an existing account can receive a portal
+            account. Pending, failed, refunded, or unpaid students are not
+            eligible.
+          </p>
 
           <label>
             Student
             <select name="studentId" required>
               <option value="">Choose a student</option>
-              {(students || []).map((student) => (
-                <option key={student.id} value={student.id}>
-                  {student.full_name} — {student.email}
-                </option>
-              ))}
+              {(students || []).map((student) => {
+                const account = accountMap.get(student.id);
+                const paymentStatus = paymentStatusForStudent(
+                  student.id,
+                  packageOrders,
+                  payments || [],
+                  paymentVerificationFailed
+                );
+                const eligible =
+                  paymentStatus === "Paid" &&
+                  !account;
+                const reason = account?.is_active
+                  ? "active account already exists"
+                  : account
+                    ? "account already exists"
+                    : paymentStatus === "Paid"
+                      ? ""
+                      : `payment status: ${paymentStatus}`;
+
+                return (
+                  <option
+                    key={student.id}
+                    value={student.id}
+                    disabled={!eligible}
+                  >
+                    {student.full_name} — {student.email}
+                    {reason ? ` — ${reason}` : ""}
+                  </option>
+                );
+              })}
             </select>
           </label>
 
@@ -165,12 +342,19 @@ async function StudentsContent({
                   <th>Phone</th>
                   <th>Student ID</th>
                   <th>Status</th>
+                  <th>Payment status</th>
                 </tr>
               </thead>
 
               <tbody>
                 {(filteredStudents || []).map((student) => {
                   const account = accountMap.get(student.id);
+                  const paymentStatus = paymentStatusForStudent(
+                    student.id,
+                    packageOrders,
+                    payments || [],
+                    paymentVerificationFailed
+                  );
 
                   return (
                     <tr key={student.id}>
@@ -193,6 +377,11 @@ async function StudentsContent({
                             : account.is_active
                               ? "Active"
                               : "Inactive"}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={styles.statusNeutral}>
+                          {paymentStatus}
                         </span>
                       </td>
                     </tr>
