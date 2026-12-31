@@ -7,6 +7,7 @@ import { requireAdminPage } from "../requireAdminPage";
 import { Suspense } from "react";
 import LoadingScreen from "@/app/components/LoadingScreen";
 import styles from "../page.module.css";
+import Link from "next/link";
 
 function normalizeStatus(value: string | null | undefined) {
   return String(value || "")
@@ -219,11 +220,26 @@ async function StudentsContent({
   return (
     <section className={styles.section}>
       <div className={styles.sectionHeading}>
-        <div>
-          <p className={styles.kicker}>Student management</p>
-          <h2>Students &amp; accounts</h2>
-        </div>
-      </div>
+  <div>
+    <p className={styles.kicker}>Student management</p>
+    <h2>Students &amp; accounts</h2>
+  </div>
+
+  <Link
+    href="/api/admin/students/export"
+    className={styles.exportButton}
+  >
+    <svg
+      aria-hidden="true"
+      className={styles.exportIcon}
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+      <path d="M12 3v11m0 0 4-4m-4 4-4-4M5 15v5h14v-5" />
+    </svg>
+    Download Student CSV
+  </Link>
+</div>
 
       {error && (
         <p className={styles.alertError} role="alert">

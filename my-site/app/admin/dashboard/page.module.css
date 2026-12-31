@@ -366,6 +366,87 @@
   box-shadow: 3px 3px 0 var(--ink);
 }
 
+.exportButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--mint), var(--blue));
+  padding: 11px 18px;
+  color: var(--ink);
+  font: 900 14px "Trebuchet MS", "Helvetica Neue", Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    filter .18s ease;
+}
+
+.exportButton::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 45%;
+  height: 100%;
+  background: rgba(255, 255, 255, .55);
+  transform: skewX(-20deg);
+  transition: left .45s ease;
+}
+
+.exportButton:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 6px 6px 0 var(--ink);
+  filter: saturate(1.15);
+}
+
+.exportButton:hover::after {
+  left: 125%;
+}
+
+.exportButton:active {
+  animation: exportPress .32s ease;
+  filter: brightness(.96);
+}
+
+.exportButton:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 4px;
+}
+
+.exportIcon {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .18s ease;
+}
+
+.exportButton:hover .exportIcon {
+  transform: translateY(2px);
+}
+
+@keyframes exportPress {
+  0% {
+    transform: translateY(-3px) scale(1.02);
+  }
+  45% {
+    transform: translateY(2px) scale(.96);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+  100% {
+    transform: translateY(-1px) scale(1);
+  }
+}
+
 .secondaryButton,
 .addButton,
 .moveButton,
