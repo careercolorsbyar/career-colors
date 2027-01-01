@@ -453,6 +453,34 @@ export async function POST(request: NextRequest) {
 
       const purchaseAmount = Number(purchase.amount);
 
+      const validation = {
+        authenticatedMode: mode,
+        storedPaymentMode: purchase.payment_mode,
+        storedProviderMode: purchase.provider_mode,
+        storedAmount: purchaseAmount,
+        webhookAmountPaise: amountInPaise,
+        storedCurrency: purchase.currency,
+        webhookCurrency: payment.currency,
+        checks: {
+          paymentModeMatches:
+            purchase.payment_mode === "razorpay",
+          providerModeMatches:
+            purchase.provider_mode === mode,
+          amountIsValid:
+            Number.isSafeInteger(purchaseAmount) &&
+            purchaseAmount > 0,
+          amountMatches:
+            purchaseAmount * 100 === amountInPaise,
+          currencyMatches:
+            purchase.currency === payment.currency,
+        },
+      };
+
+      console.info(
+        "Razorpay additional-service validation diagnostics:",
+        JSON.stringify(validation)
+      );
+
       if (
         purchase.payment_mode !== "razorpay" ||
         purchase.provider_mode !== mode ||
