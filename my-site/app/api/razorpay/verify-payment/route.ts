@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
-
+import { getRazorpayConfig } from "@/lib/razorpay/config";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -45,39 +45,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
-
-    if (!keyId || !keyId.startsWith("rzp_test_") || !keySecret) {
-      console.error("Razorpay Test Mode configuration is incomplete.");
-
-      return NextResponse.json(
-        { success: false, message: "Payment service is not configured." },
-        { status: 503 }
-      );
-    }
-
-    // Verify the Checkout signature on the server.
-    const expectedSignature = createHmac("sha256", keySecret)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest("hex");
-
-    const expectedBuffer = Buffer.from(expectedSignature, "hex");
-    const receivedBuffer = Buffer.from(razorpay_signature, "hex");
-
-    if (
-      expectedBuffer.length !== receivedBuffer.length ||
-      !timingSafeEqual(expectedBuffer, receivedBuffer)
-    ) {
-      return NextResponse.json(
-        { success: false, message: "Payment signature verification failed." },
-        { status: 400 }
-      );
-    }
-
     const admin = createAdminClient();
 
-    // Find the exact registration order.
+    // Find the exact registration order before selecting credentials.
     const { data: order, error: orderError } = await admin
       .from("package_orders")
       .select(
@@ -104,9 +74,16 @@ export async function POST(request: NextRequest) {
     }
 
     if (
-      order.payment_mode !== "razorpay_test" ||
-      order.razorpay_order_id !== razorpay_order_id
+      order.payment_mode !== "razorpay_test" &&
+      order.payment_mode !== "razorpay"
     ) {
+      return NextResponse.json(
+        { success: false, message: "This order is not eligible for Razorpay verification." },
+        { status: 400 }
+      );
+    }
+
+    if (order.razorpay_order_id !== razorpay_order_id) {
       return NextResponse.json(
         { success: false, message: "Payment does not match this order." },
         { status: 400 }
@@ -119,6 +96,31 @@ export async function POST(request: NextRequest) {
     ) {
       return NextResponse.json(
         { success: false, message: "This order cannot be verified." },
+        { status: 400 }
+      );
+    }
+
+    // Use the credentials belonging to this order.
+    // Existing Test Mode orders remain on Test Mode credentials.
+    const mode = order.payment_mode === "razorpay_test" ? "test" : "live";
+    const razorpayConfig = getRazorpayConfig(mode);
+    const { keyId, keySecret, paymentMode } = razorpayConfig;
+    const isDemo = mode === "test";
+
+    // Verify the Checkout signature on the server.
+    const expectedSignature = createHmac("sha256", keySecret)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest("hex");
+
+    const expectedBuffer = Buffer.from(expectedSignature, "hex");
+    const receivedBuffer = Buffer.from(razorpay_signature, "hex");
+
+    if (
+      expectedBuffer.length !== receivedBuffer.length ||
+      !timingSafeEqual(expectedBuffer, receivedBuffer)
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Payment signature verification failed." },
         { status: 400 }
       );
     }
@@ -137,7 +139,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Confirm the payment directly with Razorpay.
+    // Confirm the payment directly with the matching Razorpay account.
     const authorization = Buffer.from(
       `${keyId}:${keySecret}`
     ).toString("base64");
@@ -231,8 +233,8 @@ export async function POST(request: NextRequest) {
         .from("payments")
         .update({
           payment_status: "paid",
-          payment_method: "razorpay_test",
-          is_demo: true,
+          payment_method: paymentMode,
+          is_demo: isDemo,
           transaction_reference: razorpay_payment_id,
           razorpay_order_id,
           razorpay_payment_id,

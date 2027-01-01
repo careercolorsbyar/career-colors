@@ -1,7 +1,7 @@
 
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-
+import { getActiveRazorpayConfig } from "@/lib/razorpay/config";
 
 export async function POST(request: Request) {
   try {
@@ -137,6 +137,9 @@ export async function POST(request: Request) {
       );
     }
 
+    // Select the server-configured Razorpay mode.
+    const razorpayConfig = getActiveRazorpayConfig();
+
     const supabase = createAdminClient();
 
     const { data: selectedPackage, error: packageError } = await supabase
@@ -180,6 +183,7 @@ export async function POST(request: Request) {
         p_discount_percentage: selectedPackage.discount_percentage,
         p_final_price: selectedPackage.final_price,
         p_registration_request_id: registrationRequestId,
+        p_payment_mode: razorpayConfig.paymentMode,
       }
     );
 

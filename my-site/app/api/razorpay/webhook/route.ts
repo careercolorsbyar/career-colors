@@ -2,7 +2,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
-
+import {
+  getRazorpayConfig,
+  type RazorpayMode,
+  type RazorpayConfig,
+} from "@/lib/razorpay/config";
 
 type RazorpayWebhookEvent = {
   event?: string;
@@ -41,6 +45,44 @@ function verifySignature(
   );
 }
 
+function identifyWebhookMode(
+  rawBody: string,
+  signature: string
+): { mode: RazorpayMode; config: RazorpayConfig } | null {
+  const matches: {
+    mode: RazorpayMode;
+    config: RazorpayConfig;
+  }[] = [];
+
+  const modes: RazorpayMode[] = ["test", "live"];
+
+  for (const mode of modes) {
+    try {
+      const config = getRazorpayConfig(mode);
+
+      if (
+        verifySignature(
+          rawBody,
+          signature,
+          config.webhookSecret
+        )
+      ) {
+        matches.push({ mode, config });
+      }
+    } catch {
+      // An unavailable configuration cannot authenticate an event.
+      continue;
+    }
+  }
+
+  // Reject ambiguous signatures rather than guessing the mode.
+  if (matches.length !== 1) {
+    return null;
+  }
+
+  return matches[0];
+}
+
 export async function POST(request: NextRequest) {
   let admin: ReturnType<typeof createAdminClient>;
 
@@ -64,39 +106,32 @@ export async function POST(request: NextRequest) {
     const signature = request.headers.get("x-razorpay-signature");
     eventId = request.headers.get("x-razorpay-event-id") || "";
 
-    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
-    const keyId = process.env.RAZORPAY_KEY_ID;
-
-    if (!webhookSecret || !keyId || !keyId.startsWith("rzp_test_")) {
-      console.error("Razorpay Test Mode webhook configuration is incomplete.");
+    if (!signature || !eventId || eventId.length > 255) {
+      console.error("Razorpay webhook rejected: missing or invalid headers.");
 
       return NextResponse.json(
-        { success: false, message: "Webhook configuration is incomplete." },
-        { status: 503 }
+        { success: false, message: "Invalid webhook headers." },
+        { status: 400 }
       );
     }
 
-    if (!signature || !eventId || eventId.length > 255) {
-  console.error("Razorpay webhook rejected: missing or invalid headers", {
-    hasSignature: Boolean(signature),
-    hasEventId: Boolean(eventId),
-    eventIdLength: eventId.length,
-  });
+    // Identify the mode using the matching webhook secret.
+    const authenticated = identifyWebhookMode(rawBody, signature);
 
-  return NextResponse.json(
-    { success: false, message: "Invalid webhook headers." },
-    { status: 400 }
-  );
-}
+    if (!authenticated) {
+      console.error(
+        "Razorpay webhook rejected: signature verification failed or mode was ambiguous."
+      );
 
-   if (!verifySignature(rawBody, signature, webhookSecret)) {
-  console.error("Razorpay webhook rejected: signature verification failed.");
+      return NextResponse.json(
+        { success: false, message: "Invalid webhook signature." },
+        { status: 400 }
+      );
+    }
 
-  return NextResponse.json(
-    { success: false, message: "Invalid webhook signature." },
-    { status: 400 }
-  );
-}
+    const { mode, config } = authenticated;
+    const paymentMode = config.paymentMode;
+    const isDemo = mode === "test";
 
     let event: RazorpayWebhookEvent;
 
@@ -150,12 +185,12 @@ export async function POST(request: NextRequest) {
           });
         }
 
-        // Do not acknowledge an event that may still be processing.
         if (existing.processing_status === "received") {
           return NextResponse.json(
             {
               success: false,
-              message: "This webhook event is still being processed. Please retry.",
+              message:
+                "This webhook event is still being processed. Please retry.",
             },
             { status: 500 }
           );
@@ -187,7 +222,10 @@ export async function POST(request: NextRequest) {
 
         if (!retryEvent) {
           return NextResponse.json(
-            { success: false, message: "Webhook retry is already in progress." },
+            {
+              success: false,
+              message: "Webhook retry is already in progress.",
+            },
             { status: 500 }
           );
         }
@@ -270,10 +308,15 @@ export async function POST(request: NextRequest) {
     }
 
     if (packageOrder) {
+      if (packageOrder.payment_mode !== paymentMode) {
+        throw new Error(
+          "Webhook mode does not match the registration order."
+        );
+      }
+
       const rupeeAmount = Number(packageOrder.final_price);
 
       if (
-        packageOrder.payment_mode !== "razorpay_test" ||
         !Number.isSafeInteger(rupeeAmount) ||
         rupeeAmount <= 0 ||
         rupeeAmount * 100 !== amountInPaise
@@ -299,7 +342,8 @@ export async function POST(request: NextRequest) {
 
       if (paymentLookupError || !paymentRecord) {
         throw new Error(
-          paymentLookupError?.message ?? "Package payment record not found."
+          paymentLookupError?.message ??
+            "Package payment record not found."
         );
       }
 
@@ -320,8 +364,8 @@ export async function POST(request: NextRequest) {
             .from("payments")
             .update({
               payment_status: "paid",
-              payment_method: "razorpay_test",
-              is_demo: true,
+              payment_method: paymentMode,
+              is_demo: isDemo,
               transaction_reference: paymentId,
               razorpay_order_id: razorpayOrderId,
               razorpay_payment_id: paymentId,
@@ -394,7 +438,7 @@ export async function POST(request: NextRequest) {
         await admin
           .from("additional_service_purchases")
           .select(
-            "id, student_id, service_id, amount, currency, payment_mode, payment_status, access_status, razorpay_payment_id"
+            "id, student_id, service_id, amount, currency, payment_mode, provider_mode, payment_status, access_status, razorpay_payment_id"
           )
           .eq("provider_reference", razorpayOrderId)
           .maybeSingle();
@@ -411,12 +455,15 @@ export async function POST(request: NextRequest) {
 
       if (
         purchase.payment_mode !== "razorpay" ||
+        purchase.provider_mode !== mode ||
         !Number.isSafeInteger(purchaseAmount) ||
         purchaseAmount <= 0 ||
         purchaseAmount * 100 !== amountInPaise ||
         purchase.currency !== payment.currency
       ) {
-        throw new Error("Additional-service payment does not match.");
+        throw new Error(
+          "Additional-service payment does not match the authenticated mode or order."
+        );
       }
 
       if (

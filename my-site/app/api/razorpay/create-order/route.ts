@@ -1,7 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-
+import { getRazorpayConfig } from "@/lib/razorpay/config";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -44,6 +44,7 @@ export async function POST(request: NextRequest) {
 
     if (orderError) {
       console.error("Registration order lookup failed:", orderError.message);
+
       return NextResponse.json(
         { success: false, message: "Unable to prepare payment." },
         { status: 500 }
@@ -59,13 +60,23 @@ export async function POST(request: NextRequest) {
 
     if (
       order.payment_status !== "pending" ||
-      order.payment_mode !== "razorpay_test"
+      (order.payment_mode !== "razorpay_test" &&
+        order.payment_mode !== "razorpay")
     ) {
       return NextResponse.json(
         { success: false, message: "This order is not eligible for payment." },
         { status: 400 }
       );
     }
+
+    // Always use the mode stored against this registration.
+    // This keeps existing Test Mode orders on Test Mode credentials.
+    const mode = order.payment_mode === "razorpay_test" ? "test" : "live";
+    const razorpayConfig = getRazorpayConfig(mode);
+
+    const { keyId, keySecret, paymentMode } = razorpayConfig;
+
+    const isDemo = mode === "test";
 
     const rupeeAmount = Number(order.final_price);
 
@@ -85,24 +96,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
-
-    if (!keyId || !keyId.startsWith("rzp_test_") || !keySecret) {
-      console.error("Razorpay Test Mode server configuration is incomplete.");
-      return NextResponse.json(
-        { success: false, message: "Payment service is not configured." },
-        { status: 503 }
-      );
-    }
-
     const updatePaymentRecord = async (razorpayOrderId: string) => {
       const { data, error } = await admin
         .from("payments")
         .update({
           razorpay_order_id: razorpayOrderId,
-          payment_method: "razorpay_test",
-          is_demo: true,
+          payment_method: paymentMode,
+          is_demo: isDemo,
         })
         .eq("order_id", orderId)
         .select("id")
@@ -113,6 +113,7 @@ export async function POST(request: NextRequest) {
           "Payment record update failed:",
           error?.message ?? "No payment record found."
         );
+
         return false;
       }
 
@@ -193,15 +194,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Store the Razorpay order ID only if another request has not stored one.
+    // Save the Razorpay order ID only if another request
+    // has not already stored one.
     const { data: savedOrder, error: saveError } = await admin
       .from("package_orders")
       .update({
         razorpay_order_id: razorpayOrder.id,
-        payment_mode: "razorpay_test",
       })
       .eq("id", orderId)
       .eq("registration_request_id", registrationRequestId)
+      .eq("payment_mode", order.payment_mode)
+      .eq("payment_status", "pending")
       .is("razorpay_order_id", null)
       .select("razorpay_order_id")
       .maybeSingle();
@@ -217,19 +220,25 @@ export async function POST(request: NextRequest) {
 
     let finalRazorpayOrderId = savedOrder?.razorpay_order_id;
 
-    // Another request may have won the race. Always use the stored ID.
+    // Another request may have won the race.
+    // Always use the ID stored in the database.
     if (!finalRazorpayOrderId) {
       const { data: latestOrder, error: latestError } = await admin
         .from("package_orders")
-        .select("razorpay_order_id")
+        .select("razorpay_order_id, payment_mode, payment_status")
         .eq("id", orderId)
         .eq("registration_request_id", registrationRequestId)
         .maybeSingle();
 
-      if (latestError || !latestOrder?.razorpay_order_id) {
+      if (
+        latestError ||
+        !latestOrder?.razorpay_order_id ||
+        latestOrder.payment_mode !== order.payment_mode ||
+        latestOrder.payment_status !== "pending"
+      ) {
         console.error(
           "Could not retrieve saved Razorpay order ID:",
-          latestError?.message ?? "Order ID missing."
+          latestError?.message ?? "Order ID missing or order state changed."
         );
 
         return NextResponse.json(
