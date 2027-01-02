@@ -172,13 +172,15 @@ footer { background: var(--ink); color: white; padding: 36px 0; }
   justify-content: center;
   gap: .22em;
   color: rgba(255,255,255,.18);
-  font: 900 clamp(44px, 7vw, 96px)/.9 "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(44px, 7vw, 96px);
+  font-weight: 900;
+  line-height: .9;
   letter-spacing: -.055em;
   white-space: nowrap;
   filter: grayscale(1);
   opacity: .72;
   text-transform: uppercase;
-  font-stretch: condensed;
   transition: color 2.4s ease, opacity 2.4s ease, filter 2.4s ease, transform 2.4s ease;
 }
 .footer-wordmark::after {
