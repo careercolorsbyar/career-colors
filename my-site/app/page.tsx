@@ -135,15 +135,12 @@ export default async function Home() {
         className={styles.portraitSection}
         aria-label="Career Colors"
       >
-        <div
-          className={styles.backgroundMotion}
-          aria-hidden="true"
-        />
+        <div className={styles.backgroundMotion} aria-hidden="true" />
 
         <h1 className={styles.aasthaThought}>
           Career Guidance That Helps Students Discover Their Potential
         </h1>
-      
+
         <p className={styles.discoveryThought}>
           Stop guessing. Start discovering!
         </p>
@@ -163,22 +160,12 @@ export default async function Home() {
           </div>
         </div>
 
-        <nav
-          className={styles.primaryActions}
-          aria-label="About Career Colors"
-        >
-          <Link
-            className={styles.actionButton}
-            href={content.founderButtonUrl}
-          >
+        <nav className={styles.primaryActions} aria-label="About Career Colors">
+          <Link className={styles.actionButton} href={content.founderButtonUrl}>
             {content.founderButtonText}
             <span aria-hidden="true">→</span>
           </Link>
-
-          <Link
-            className={styles.actionButton}
-            href={content.aboutButtonUrl}
-          >
+          <Link className={styles.actionButton} href={content.aboutButtonUrl}>
             {content.aboutButtonText}
             <span aria-hidden="true">→</span>
           </Link>

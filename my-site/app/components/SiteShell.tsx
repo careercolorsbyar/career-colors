@@ -2,11 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const footerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const footer = footerRef.current;
+    if (!footer) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        footer.dataset.visible = entry.isIntersecting ? "true" : "false";
+      },
+      { threshold: 0.18 }
+    );
+
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
 
   if (pathname.startsWith("/admin") || pathname.startsWith("/student")) return <>{children}</>;
 
@@ -40,7 +56,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
       {children}
 
-      <footer>
+      <footer ref={footerRef} className="footer-with-wordmark">
         <div className="wrap">
           <img src="/images/career color logo.png" alt="Career Colors logo" />
           <p>Discovering potential. Nurturing personalities. Building meaningful futures.</p>
@@ -56,6 +72,10 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             </Link>
             <Link className="gks-credit-name" href="https://gks1313.vercel.app" target="_blank" rel="noopener noreferrer">GKS</Link>
           </div>
+        </div>
+        <div className="footer-wordmark" aria-hidden="true">
+          <span>CAREER</span>
+          <span>COLORS</span>
         </div>
       </footer>
     </>

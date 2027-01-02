@@ -151,7 +151,6 @@ function normalizeStatus(value: string) {
   return value.trim().toLowerCase().replace(/[\s-]+/g, "_");
 }
 
-
 function paymentStatusLabel(
   orderStatus: string,
   payments: PackagePayment[],
@@ -187,7 +186,6 @@ function paymentStatusLabel(
     return "Refunded";
   }
 
-  // Successful payments take priority, including Razorpay Test Mode.
   if (
     successfulStatuses.has(normalizedOrderStatus) &&
     paymentStatuses.some((status) => successfulStatuses.has(status))
@@ -221,7 +219,6 @@ function paymentStatusLabel(
   return formatStatus(orderStatus);
 }
 
-
 async function DashboardContent() {
   await connection();
 
@@ -250,9 +247,7 @@ async function DashboardContent() {
 
   const { data: student, error } = await adminClient
     .from("students")
-    .select(
-      "full_name, email, phone, education_level, school_name, city, state"
-    )
+    .select("full_name, email, phone, education_level, school_name, city, state")
     .eq("id", account.student_id)
     .single();
 
@@ -262,9 +257,7 @@ async function DashboardContent() {
 
   const { data: packageOrders } = await adminClient
     .from("package_orders")
-    .select(
-      "id, order_reference, package_name, original_price, discount_percentage, final_price, registration_status, payment_status, payment_mode, created_at"
-    )
+    .select("id, order_reference, package_name, original_price, discount_percentage, final_price, registration_status, payment_status, payment_mode, created_at")
     .eq("student_id", account.student_id)
     .order("created_at", { ascending: false });
 
@@ -274,9 +267,7 @@ async function DashboardContent() {
   if (orders.length > 0) {
     const { data: paymentRows } = await adminClient
       .from("payments")
-      .select(
-        "id, order_id, amount, payment_method, payment_status, is_demo, transaction_reference, created_at"
-      )
+      .select("id, order_id, amount, payment_method, payment_status, is_demo, transaction_reference, created_at")
       .in("order_id", orders.map((order) => order.id))
       .order("created_at", { ascending: false });
 
@@ -308,6 +299,7 @@ async function DashboardContent() {
     .select("id, title, description, file_name, file_size, created_at")
     .eq("student_id", account.student_id)
     .order("created_at", { ascending: false });
+
   const reports = (reportRows || []) as StudentReport[];
 
   const { data: psychometricPermissions } = await adminClient
@@ -316,10 +308,8 @@ async function DashboardContent() {
     .eq("student_id", account.student_id)
     .maybeSingle();
 
-  const testAccess =
-    psychometricPermissions?.psychometric_test_access === true;
-  const reportAccess =
-    psychometricPermissions?.psychometric_report_access === true;
+  const testAccess = psychometricPermissions?.psychometric_test_access === true;
+  const reportAccess = psychometricPermissions?.psychometric_report_access === true;
 
   const { data: additionalServices } = await adminClient
     .from("additional_services")
@@ -350,13 +340,16 @@ async function DashboardContent() {
         : [],
     })
   );
+
   const additionalAccess = new Map(
     ((additionalAccessRows || []) as AdditionalServiceAccess[]).map((access) => [
       access.service_id,
       access.is_granted === true,
     ])
   );
+
   const additionalPurchases = (additionalPurchaseRows || []) as AdditionalServicePurchase[];
+
   const purchasedServiceIds = new Set(
     additionalPurchases
       .filter(
@@ -376,6 +369,7 @@ async function DashboardContent() {
         <a className={styles.brand} href="/about" aria-label="Career Colors About page">
           <img src="/images/career color logo.png" alt="CareerColors" />
         </a>
+
         <nav className={styles.nav} aria-label="Student dashboard">
           <NavItem href="#overview" icon="home" label="Overview" active />
           <NavItem href="#profile" icon="profile" label="My Profile" />
@@ -385,6 +379,7 @@ async function DashboardContent() {
           <NavItem href="#notifications" icon="notifications" label="Notifications" />
           <NavItem href="#additional-services" icon="additional-services" label="Additional Services" />
         </nav>
+
         <form action={logoutStudent} className={styles.logoutForm}>
           <button type="submit" className={styles.logout}>
             <Icon name="logout" />
@@ -398,6 +393,7 @@ async function DashboardContent() {
           <a className={styles.mobileBrand} href="/about" aria-label="Career Colors About page">
             <img src="/images/career color logo.png" alt="CareerColors" />
           </a>
+
           <details className={styles.mobileMenu}>
             <summary aria-label="Open dashboard menu">Menu</summary>
             <nav>
@@ -422,6 +418,7 @@ async function DashboardContent() {
               <h1>Welcome, {firstName}.</h1>
               <p>Here is your Career Colors student overview.</p>
             </div>
+
             <div className={styles.studentId}>
               <span>Student ID</span>
               <strong>{account.student_code}</strong>
@@ -430,12 +427,15 @@ async function DashboardContent() {
 
           <section className={styles.profileCard} id="profile">
             <div className={styles.profileHeading}>
-              <div className={styles.avatar} aria-hidden="true">{firstName.charAt(0).toUpperCase()}</div>
+              <div className={styles.avatar} aria-hidden="true">
+                {firstName.charAt(0).toUpperCase()}
+              </div>
               <div>
                 <p className={styles.kicker}>My Profile</p>
                 <h2>{student.full_name}</h2>
               </div>
             </div>
+
             <dl className={styles.profileGrid}>
               <div><dt>Student ID</dt><dd>{account.student_code}</dd></div>
               <div><dt>Email</dt><dd>{student.email}</dd></div>
@@ -483,6 +483,7 @@ async function DashboardContent() {
                             <div><dt>Discount</dt><dd>{order.discount_percentage}%</dd></div>
                             <div><dt>Final package price</dt><dd className={styles.finalPrice}>{formatPrice(order.final_price)}</dd></div>
                           </dl>
+
                           <dl className={styles.orderMeta}>
                             <div><dt>Order date</dt><dd>{formatDate(order.created_at)}</dd></div>
                             <div><dt>Registration status</dt><dd>{formatStatus(order.registration_status)}</dd></div>
@@ -496,6 +497,7 @@ async function DashboardContent() {
                             <h4>Payment information</h4>
                             {hasDemoPayment && <span className={styles.demoBadge}>Demo Transaction</span>}
                           </div>
+
                           {orderPayments.length === 0 ? (
                             <p className={styles.paymentEmpty}>No payment record available.</p>
                           ) : (
@@ -518,8 +520,10 @@ async function DashboardContent() {
                   })}
                 </div>
               )}
+
               <div className={styles.additionalPurchaseHistory}>
                 <h3>Additional Services Purchase History</h3>
+
                 {additionalPurchases.length === 0 ? (
                   <p className={styles.paymentEmpty}>No additional service purchases yet.</p>
                 ) : (
@@ -528,15 +532,18 @@ async function DashboardContent() {
                       const service = additionalServicesList.find(
                         (item) => item.id === purchase.service_id
                       );
+
                       const snapshot =
                         purchase.purchase_snapshot &&
                         typeof purchase.purchase_snapshot === "object"
                           ? (purchase.purchase_snapshot as Record<string, unknown>)
                           : {};
+
                       const quantity =
                         typeof snapshot.quantity === "number"
                           ? snapshot.quantity
                           : 1;
+
                       return (
                         <div className={styles.additionalPurchaseRow} key={purchase.id}>
                           <div>
@@ -564,6 +571,7 @@ async function DashboardContent() {
                 )}
               </div>
             </section>
+
             <section className={styles.sessionsSection} id="sessions">
               <div className={styles.sessionsHeading}>
                 <div className={styles.cardIcon}><Icon name="sessions" /></div>
@@ -585,6 +593,7 @@ async function DashboardContent() {
                       <h3 id="upcoming-sessions-heading">Upcoming sessions</h3>
                       <span>{upcomingSessions.length}</span>
                     </div>
+
                     {upcomingSessions.length === 0 ? (
                       <p className={styles.sessionEmpty}>You have no upcoming sessions.</p>
                     ) : (
@@ -598,6 +607,7 @@ async function DashboardContent() {
                               </div>
                               <span className={styles.sessionStatus}>Upcoming</span>
                             </div>
+
                             <dl className={styles.sessionMeta}>
                               <div><dt>Date</dt><dd>{formatSessionDate(session.session_date)}</dd></div>
                               <div><dt>Time</dt><dd>{formatTime(session.start_time)}–{formatTime(session.end_time)}</dd></div>
@@ -620,6 +630,7 @@ async function DashboardContent() {
                       <h3 id="completed-sessions-heading">Completed sessions</h3>
                       <span>{completedSessions.length}</span>
                     </div>
+
                     {completedSessions.length === 0 ? (
                       <p className={styles.sessionEmpty}>You have no completed sessions.</p>
                     ) : (
@@ -633,6 +644,7 @@ async function DashboardContent() {
                               </div>
                               <span className={`${styles.sessionStatus} ${styles.completedStatus}`}>Completed</span>
                             </div>
+
                             <dl className={styles.sessionMeta}>
                               <div><dt>Date</dt><dd>{formatSessionDate(session.session_date)}</dd></div>
                               {session.session_notes && <div className={styles.sessionNotes}><dt>Session notes</dt><dd>{session.session_notes}</dd></div>}
@@ -645,6 +657,7 @@ async function DashboardContent() {
                 </div>
               )}
             </section>
+
             <section className={styles.reportsSection} id="reports">
               <div className={styles.reportsHeading}>
                 <div className={styles.cardIcon}><Icon name="reports" /></div>
@@ -653,57 +666,63 @@ async function DashboardContent() {
                   <h2>Reports</h2>
                 </div>
               </div>
-                {(!testAccess || !reportAccess) && (
-                  <p className={styles.permissionNotice}>
-                    Your psychometric test and report are currently locked. Please wait until your administrator grants you access.
-                  </p>
-                )}
-                <div className={styles.psychometricAccessGrid}>
-                  <article className={`${styles.psychometricAccessCard} ${testAccess ? "" : styles.accessLocked}`}>
-                    <p className={styles.kicker}>{testAccess ? "Access Granted" : "🔒 Access Restricted"}</p>
-                    <h3>Take Psychometric Test</h3>
-                    <p>Complete your psychometric assessment.</p>
-                    {testAccess ? (
-                      <a
-                        className={styles.accessButton}
-                        href="/student/dashboard/psychometric-test"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Take Test <b aria-hidden="true">↗</b>
-                      </a>
-                    ) : (
-                      <button className={styles.accessButton} type="button" disabled>
-                        Take Test
-                      </button>
-                    )}
-                  </article>
-                  <article className={`${styles.psychometricAccessCard} ${reportAccess ? "" : styles.accessLocked}`}>
-                    <p className={styles.kicker}>{reportAccess ? "Access Granted" : "🔒 Access Restricted"}</p>
-                    <h3>View Psychometric Report</h3>
-                    <p>Access your psychometric assessment report.</p>
-                    {reportAccess && reports.length > 0 ? (
-                      <a
-                        className={styles.accessButton}
-                        href={`/student/dashboard/reports/${reports[0].id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        View Report <b aria-hidden="true">↗</b>
-                      </a>
-                    ) : (
-                      <button className={styles.accessButton} type="button" disabled>
-                        View Report
-                      </button>
-                    )}
-                  </article>
-                </div>
+
+              {(!testAccess || !reportAccess) && (
+                <p className={styles.permissionNotice}>
+                  Your psychometric test and report are currently locked. Please wait until your administrator grants you access.
+                </p>
+              )}
+
+              <div className={styles.psychometricAccessGrid}>
+                <article className={`${styles.psychometricAccessCard} ${testAccess ? "" : styles.accessLocked}`}>
+                  <p className={styles.kicker}>{testAccess ? "Access Granted" : "🔒 Access Restricted"}</p>
+                  <h3>Take Psychometric Test</h3>
+                  <p>Complete your psychometric assessment.</p>
+
+                  {testAccess ? (
+                    <a
+                      className={styles.accessButton}
+                      href="/student/dashboard/psychometric-test"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Take Test <b aria-hidden="true">↗</b>
+                    </a>
+                  ) : (
+                    <button className={styles.accessButton} type="button" disabled>
+                      Take Test
+                    </button>
+                  )}
+                </article>
+
+                <article className={`${styles.psychometricAccessCard} ${reportAccess ? "" : styles.accessLocked}`}>
+                  <p className={styles.kicker}>{reportAccess ? "Access Granted" : "🔒 Access Restricted"}</p>
+                  <h3>View Psychometric Report</h3>
+                  <p>Access your psychometric assessment report.</p>
+
+                  {reportAccess && reports.length > 0 ? (
+                    <a
+                      className={styles.accessButton}
+                      href={`/student/dashboard/reports/${reports[0].id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View Report <b aria-hidden="true">↗</b>
+                    </a>
+                  ) : (
+                    <button className={styles.accessButton} type="button" disabled>
+                      View Report
+                    </button>
+                  )}
+                </article>
+              </div>
+
               {reportError ? (
                 <p className={styles.reportFetchError} role="alert">Your reports could not be loaded right now.</p>
-                ) : !reportAccess || reports.length === 0 ? (
+              ) : !reportAccess || reports.length === 0 ? (
                 <div className={styles.reportEmpty}>
                   <strong>No reports available yet</strong>
-                    <p>{reportAccess ? "When Career Colors shares a report with you, it will appear here." : "Report access is controlled by your administrator."}</p>
+                  <p>{reportAccess ? "When Career Colors shares a report with you, it will appear here." : "Report access is controlled by your administrator."}</p>
                 </div>
               ) : (
                 <div className={styles.reportCards}>
@@ -713,11 +732,13 @@ async function DashboardContent() {
                         <p className={styles.kicker}>PDF report</p>
                         <h3>{report.title}</h3>
                         {report.description && <p>{report.description}</p>}
+
                         <dl className={styles.reportMeta}>
                           <div><dt>Uploaded</dt><dd>{formatDate(report.created_at)}</dd></div>
                           <div><dt>File</dt><dd>{report.file_name} · {formatFileSize(report.file_size)}</dd></div>
                         </dl>
                       </div>
+
                       <div className={styles.reportActions}>
                         <a href={`/student/dashboard/reports/${report.id}`} target="_blank" rel="noreferrer">Open report</a>
                         <a href={`/student/dashboard/reports/${report.id}?download=1`}>Download</a>
